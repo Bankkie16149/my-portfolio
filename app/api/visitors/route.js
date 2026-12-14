@@ -6,7 +6,10 @@ export async function POST(request) {
   try {
     const supabase = await createClient();
     
-    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'Unknown';
+    const rawForwarded = request.headers.get('x-forwarded-for');
+    const ip = rawForwarded
+      ? rawForwarded.split(',')[0].trim()
+      : request.headers.get('x-real-ip')?.trim() || 'Unknown';
     const userAgent = request.headers.get('user-agent') || 'Unknown';
 
     const os = userAgent.includes('Win') ? 'Windows' 
