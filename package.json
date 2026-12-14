@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p $POR",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:new": "npx supabase migration new",
+    "db:migrate": "npx supabase db push",
+    "db:status": "npx supabase migration list"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

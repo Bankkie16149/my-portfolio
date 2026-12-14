@@ -1,4 +1,7 @@
--- Run this in your Supabase SQL Editor to create the VisitorLog table
+-- Migration 1: Create VisitorLog table, index, and base RLS policies
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
 CREATE TABLE IF NOT EXISTS public."VisitorLog" (
   "id" UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
   "ipAddress" TEXT,
@@ -8,20 +11,22 @@ CREATE TABLE IF NOT EXISTS public."VisitorLog" (
   "visitedAt" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Enable Row Level Security (RLS)
+CREATE INDEX IF NOT EXISTS idx_visitor_log_visited_at
+  ON public."VisitorLog" ("visitedAt" DESC);
+
 ALTER TABLE public."VisitorLog" ENABLE ROW LEVEL SECURITY;
 
--- Allow anonymous inserts (so the public website can log visitors)
+DROP POLICY IF EXISTS "Allow anonymous inserts" ON public."VisitorLog";
 CREATE POLICY "Allow anonymous inserts" ON public."VisitorLog"
   FOR INSERT TO anon
   WITH CHECK (true);
 
--- Allow authenticated users to view logs (so your admin dashboard can read them)
+DROP POLICY IF EXISTS "Allow authenticated selects" ON public."VisitorLog";
 CREATE POLICY "Allow authenticated selects" ON public."VisitorLog"
   FOR SELECT TO authenticated
-  USING (true);
+  USING ((auth.jwt() ->> 'email') = 'hoing11111@gmail.com');
 
--- Allow authenticated users to delete logs (for the clear logs feature)
+DROP POLICY IF EXISTS "Allow authenticated deletes" ON public."VisitorLog";
 CREATE POLICY "Allow authenticated deletes" ON public."VisitorLog"
   FOR DELETE TO authenticated
-  USING (true);
+  USING ((auth.jwt() ->> 'email') = 'hoing11111@gmail.com');
