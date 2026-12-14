@@ -139,8 +139,8 @@ export const personalProjectData = {
   badgeEn: "Personal Project",
   image: "/fintrack/fintrack-dashboard.jpg",
   images: ["/fintrack/fintrack-dashboard.jpg"],
-  descriptionTh: "โปรเจกต์นี้เป็นโปรเจกต์ส่วนตัวที่ผมพัฒนาขึ้นเพื่อช่วยจัดการรายรับ-รายจ่ายและวางแผนการเงินในชีวิตประจำวันครับ พัฒนาในรูปแบบ Full-stack โดยส่วน Front-end ใช้ React, Vite และ Tailwind CSS ออกแบบให้อ่านง่าย รองรับการแสดงผลทั้งบนคอมพิวเตอร์และมือถือ รวมถึงติดตั้งเป็น Progressive Web App (PWA) ได้ ส่วนระบบ Back-end พัฒนาด้วย Node.js และ Express ทำงานโฮสต์บน Render โดยมีฟังก์ชันเด่นคือ Dashboard สรุปภาพรวมและสัดส่วนค่าใช้จ่าย มีระบบพยากรณ์และวิเคราะห์เงินออมล่วงหน้า เครื่องคำนวณโครงการไทยช่วยไทย และระบบสมาชิกพร้อมการประมวลผลรูปภาพสลิปโอนเงินผ่าน Canvas ครับ",
-  descriptionEn: "A personal full-stack project developed to track daily income and expenses and improve financial clarity. The front-end is built with React, Vite, and Tailwind CSS, featuring an intuitive responsive interface and full PWA support for mobile installation. The back-end is powered by Node.js and Express, hosted on Render. Core features include an interactive overview dashboard with spending breakdown charts, predictive savings forecasting, a Thai Chuy Thai co-pay calculator, and membership handling with client-side canvas slip image processing.",
+  descriptionTh: "โปรเจกต์ส่วนตัวแบบ Full-stack สำหรับจัดการรายรับ-รายจ่ายและวางแผนการเงินในชีวิตประจำวัน พัฒนา Front-end ด้วย React, Vite และ Tailwind CSS รองรับการใช้งานทุกหน้าจอพร้อมติดตั้งเป็น Progressive Web App (PWA) ได้ ส่วน Back-end ใช้ Node.js, Express และ PostgreSQL (Neon) โฮสต์บน Render มาพร้อม Dashboard สรุปภาพรวม, ระบบพยากรณ์เงินออมล่วงหน้า, เครื่องคำนวณค่าโดยสารและเส้นทางรถไฟฟ้า BTS/MRT, ส่งออกรายงาน PDF พร้อมลายเซ็นและ QR Code ตรวจสอบรายการ, อีเมลสรุปรายเดือนอัตโนมัติ (Brevo + Cron), ระบบ Admin จัดการผู้ใช้ และระบบ Observability ด้วย Grafana Cloud (OpenTelemetry, Prometheus, Loki)",
+  descriptionEn: "A personal full-stack web application for daily expense tracking and financial planning. Built with React, Vite, and Tailwind CSS with full responsive support and installable Progressive Web App (PWA) capabilities, backed by Node.js, Express, and PostgreSQL (Neon) hosted on Render. Features include a real-time financial dashboard, predictive savings forecasting, a multi-line BTS/MRT transit route & fare calculator, PDF report export with live preview, handwritten signature, and QR verification, automated monthly summary emails (Brevo + Cron), an Admin management dashboard, and Grafana Cloud observability (OpenTelemetry, Prometheus, Loki).",
   projectUrl: "https://expensetracker-tan-delta.vercel.app",
   hosting: {
     frontend: "Vercel",
@@ -149,27 +149,33 @@ export const personalProjectData = {
   techStack: [
     "React",
     "Vite",
+    "Tailwind CSS",
     "Node.js",
     "Express",
-    "Render",
+    "PostgreSQL (Neon)",
+    "Grafana / OTel",
+    "Brevo API",
     "PWA",
-    "Tailwind CSS",
-    "REST API"
+    "Render"
   ],
   highlightsTh: [
-    "Dashboard สรุปภาพรวมยอดเงินคงเหลือสุทธิ และสัดส่วนค่าใช้จ่ายตามหมวดหมู่",
+    "Dashboard สรุปภาพรวมยอดเงินคงเหลือ สัดส่วนค่าใช้จ่ายตามหมวดหมู่ และสร้างหมวดหมู่เองได้",
     "ระบบพยากรณ์แนวโน้มการเงิน ประเมินประสิทธิภาพการออม และคำนวณงบใช้จ่ายรายวัน",
-    "บันทึกและจัดการรายรับ-รายจ่าย แยกตามบัญชี/กระเป๋าเงิน (KBank, SCB, เงินสด)",
-    "เครื่องคำนวณสัดส่วนค่าใช้จ่าย 60/40 ตามสิทธิ์โครงการไทยช่วยไทย",
-    "ระบบสมาชิกและอัปโหลดประมวลผลลดขนาดภาพสลิปโอนเงินผ่าน Canvas",
-    "รองรับการติดตั้งใช้งานบนมือถือในรูปแบบ Progressive Web App (PWA)"
+    "คำนวณเส้นทาง เวลาเดินทาง และค่าโดยสารรถไฟฟ้า BTS/MRT ข้ามสาย พร้อมบันทึกรายจ่ายอัตโนมัติ",
+    "ส่งออกรายงาน PDF พร้อมหน้า Preview, ลายเซ็นดิจิทัล และ Vector QR Code สำหรับสแกนตรวจสอบรายการ",
+    "ส่งอีเมลสรุปการเงินรายเดือนอัตโนมัติผ่าน Cron Job และ Brevo API พร้อมระบบรีเซ็ตรหัสผ่าน",
+    "เครื่องคำนวณสัดส่วนค่าใช้จ่าย 60/40 โครงการไทยช่วยไทย และอัปโหลดลดขนาดสลิปผ่าน Canvas",
+    "ระบบ Admin Dashboard จัดการผู้ใช้ ธุรกรรม และการตั้งค่าระบบ พร้อมรองรับ PWA บนมือถือ",
+    "เชื่อมต่อ Grafana Cloud (OpenTelemetry, Prometheus, Loki) เพื่อติดตาม Metrics, Traces และ Logs"
   ],
   highlightsEn: [
-    "Real-time financial dashboard with category-based spending breakdown",
-    "Predictive savings forecast, financial efficiency index, and daily expense limit",
-    "Income/expense logging with custom payment sources (banks & cash)",
-    "Thai Chuy Thai 60/40 co-pay discount calculation module",
-    "JWT user membership with client-side canvas slip image compression",
-    "Installable on mobile devices with Progressive Web App (PWA) support"
+    "Real-time financial dashboard with category spending breakdown and custom dynamic categories",
+    "Predictive savings forecast, financial efficiency index, and daily spending limit",
+    "Multi-line BTS/MRT route finder, travel time & fare calculator with auto-populated expense logging",
+    "PDF report export with live preview, handwritten script signature, and scannable vector QR verification",
+    "Automated monthly financial summary emails and password reset via Cron jobs & Brevo API",
+    "Thai Chuy Thai 60/40 co-pay calculator and client-side Canvas slip image compression",
+    "Admin dashboard for user, transaction & system settings management with mobile-first PWA support",
+    "Full-stack observability with Grafana Cloud (OpenTelemetry traces, Prometheus metrics & Loki logs)"
   ]
 };
