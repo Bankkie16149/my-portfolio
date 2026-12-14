@@ -16,6 +16,8 @@ import {
 export default function AdminDashboard() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [ipLocations, setIpLocations] = useState({});
+  const [loadingLocations, setLoadingLocations] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -29,7 +31,48 @@ export default function AdminDashboard() {
       .select('*')
       .order('visitedAt', { ascending: false });
 
-    if (!error && data) setLogs(data);
+    if (!error && data) {
+      setLogs(data);
+      setLoading(false);
+
+      const uniqueIps = Array.from(
+        new Set(
+          data
+            .map((log) => log.ipAddress)
+            .filter(
+              (ip) =>
+                ip &&
+                ip !== 'Unknown' &&
+                ip !== '::1' &&
+                ip !== '127.0.0.1' &&
+                !ip.startsWith('192.168.') &&
+                !ip.startsWith('10.')
+            )
+        )
+      );
+
+      if (uniqueIps.length > 0) {
+        setLoadingLocations(true);
+        try {
+          const res = await fetch('/api/ip-info', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ips: uniqueIps }),
+          });
+          if (res.ok) {
+            const ipMap = await res.json();
+            setIpLocations(ipMap);
+          }
+        } catch (err) {
+          console.error('Failed to fetch IP locations:', err);
+        } finally {
+          setLoadingLocations(false);
+        }
+      } else {
+        setIpLocations({});
+      }
+      return;
+    }
     setLoading(false);
   };
 
@@ -334,7 +377,28 @@ export default function AdminDashboard() {
                         </div>
                       </td>
                       <td className="py-3.5 px-4 sm:px-6 text-right font-medium text-slate-600">
-                        {log.ipAddress === '::1' || log.ipAddress === '127.0.0.1' ? 'Local Network' : 'Unknown'}
+                        {log.ipAddress === '::1' ||
+                        log.ipAddress === '127.0.0.1' ||
+                        log.ipAddress?.startsWith('192.168.') ||
+                        log.ipAddress?.startsWith('10.') ? (
+                          <span>Local Network</span>
+                        ) : ipLocations[log.ipAddress] ? (
+                          <div>
+                            <span className="block text-slate-800 font-medium">
+                              {ipLocations[log.ipAddress].location}
+                            </span>
+                            {ipLocations[log.ipAddress].isp &&
+                              ipLocations[log.ipAddress].isp !== 'Unknown' && (
+                                <span className="block text-[10px] text-slate-400 font-normal">
+                                  {ipLocations[log.ipAddress].isp}
+                                </span>
+                              )}
+                          </div>
+                        ) : loadingLocations ? (
+                          <span className="text-slate-400">กำลังค้นหา...</span>
+                        ) : (
+                          <span className="text-slate-400">Unknown</span>
+                        )}
                       </td>
                     </tr>
                   );
