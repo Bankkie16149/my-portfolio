@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { MdLockOutline } from 'react-icons/md'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
@@ -17,12 +18,12 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setErrorMsg('')
-    
+
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
-    
+
     if (error) {
       setErrorMsg('อีเมลหรือรหัสผ่านไม่ถูกต้อง')
       setLoading(false)
@@ -32,63 +33,100 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f8fcfb] dark:bg-slate-900 font-sans p-4 sm:p-6">
-      
-      {/* Background Decor */}
-      <div className="absolute top-10 left-10 w-80 h-80 bg-teal-100/50 dark:bg-teal-900/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-10 right-10 w-60 h-60 bg-cyan-100/40 dark:bg-cyan-900/20 rounded-full blur-2xl pointer-events-none"></div>
+    <div className="relative min-h-screen bg-surface text-on-surface flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+      <div className="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-      <div className="relative z-10 p-6 sm:p-8 md:p-10 bg-white dark:bg-slate-800 rounded-2xl sm:rounded-3xl shadow-sm border border-teal-900/10 dark:border-teal-500/10 text-center max-w-sm w-full">
-        
-        <div className="mx-auto w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center border border-teal-100/80 dark:border-teal-800/50 mb-5 sm:mb-6">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-teal-600 dark:text-teal-400" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div className="relative z-10 w-full max-w-sm">
+        <div className="mb-5 flex items-center justify-between px-1">
+          <Link
+            href="/"
+            className="font-mono text-xs font-semibold tracking-wider uppercase text-on-surface hover:opacity-75 transition-opacity"
+          >
+            TANAKORN
+          </Link>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-muted">
+            ADMIN / AUTH
+          </span>
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-bold mb-1.5 sm:mb-2 text-slate-900 dark:text-white">Admin Login</h1>
-        <p className="text-slate-500 text-xs sm:text-sm mb-6 sm:mb-8">ลงชื่อเข้าใช้เพื่อจัดการระบบหลังบ้าน</p>
-        
-        {errorMsg && (
-          <div className="mb-6 p-4 bg-red-50 text-red-600 border border-red-100 rounded-xl text-sm font-medium">
-            {errorMsg}
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center gap-3 pb-5 mb-6 border-b border-outline">
+            <div className="w-9 h-9 rounded-[6px] border border-outline bg-surface-subtle text-on-surface flex items-center justify-center shrink-0">
+              <MdLockOutline className="text-[18px]" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="font-display text-lg font-semibold tracking-[-0.015em] text-on-surface">
+                Admin Login
+              </h1>
+              <p className="text-xs text-on-surface-muted">
+                ลงชื่อเข้าใช้เพื่อจัดการระบบหลังบ้าน
+              </p>
+            </div>
           </div>
-        )}
 
-        <form onSubmit={handleLogin} className="space-y-5 text-left">
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
-            <input 
-              type="email" 
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-[#f7fcfb] dark:bg-slate-700/50 border border-teal-100/70 dark:border-teal-800/50 rounded-xl focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 dark:text-white outline-none transition-all placeholder:text-slate-400 text-sm"
-              placeholder="admin@example.com"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
-            <input 
-              type="password" 
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-[#f7fcfb] dark:bg-slate-700/50 border border-teal-100/70 dark:border-teal-800/50 rounded-xl focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 dark:text-white outline-none transition-all placeholder:text-slate-400 text-sm"
-              placeholder="••••••••"
-            />
-          </div>
-          
-          <button 
-            type="submit"
-            disabled={loading}
-            className="w-full mt-4 bg-teal-600 hover:bg-teal-700 disabled:opacity-70 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
-          >
-            {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
-          </button>
-        </form>
+          {errorMsg && (
+            <div className="mb-5 px-3.5 py-2.5 rounded-[6px] bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+              {errorMsg}
+            </div>
+          )}
 
-        <Link href="/" className="inline-block mt-8 text-sm font-medium text-teal-600 hover:text-teal-700 transition-colors">
-          กลับหน้าเว็บไซต์
-        </Link>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-muted mb-1.5"
+              >
+                Email
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-surface border border-outline rounded-[6px] text-sm text-on-surface placeholder:text-on-surface-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                placeholder="admin@example.com"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block font-mono text-[11px] font-medium uppercase tracking-wider text-on-surface-muted mb-1.5"
+              >
+                Password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-surface border border-outline rounded-[6px] text-sm text-on-surface placeholder:text-on-surface-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full mt-2 px-4 py-2.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-sm font-medium transition-colors duration-150 cursor-pointer"
+            >
+              {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-4 border-t border-outline text-center">
+            <Link
+              href="/"
+              className="text-xs font-medium text-on-surface-muted hover:text-on-surface transition-colors"
+            >
+              กลับหน้าเว็บไซต์
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   )
