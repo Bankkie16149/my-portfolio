@@ -167,10 +167,9 @@ export default function PersonalProjectSection() {
                   href={project.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[6px] bg-teal-bright text-on-teal-bright text-sm font-semibold hover:bg-primary hover:text-on-primary transition-colors duration-150 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-[6px] bg-teal-bright text-on-teal-bright text-sm font-semibold hover:bg-primary hover:text-on-primary transition-colors duration-150 w-full sm:w-auto"
                 >
                   <span>{language === "th" ? "เยี่ยมชมเว็บไซต์จริง" : "Visit Live Web App"}</span>
-                  <span className="font-mono text-xs" aria-hidden="true">↗</span>
                 </a>
 
                 <button
@@ -251,10 +250,9 @@ export default function PersonalProjectSection() {
                   href={project.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[6px] bg-teal-bright text-on-teal-bright text-xs sm:text-sm font-semibold hover:bg-primary hover:text-on-primary transition-colors duration-150 shrink-0 w-full sm:w-auto"
+                  className="inline-flex items-center justify-center px-3.5 py-2 rounded-[6px] bg-teal-bright text-on-teal-bright text-xs sm:text-sm font-semibold hover:bg-primary hover:text-on-primary transition-colors duration-150 shrink-0 w-full sm:w-auto"
                 >
                   <span>{language === "th" ? "เยี่ยมชมเว็บไซต์จริง" : "Visit Live Web App"}</span>
-                  <span className="font-mono text-xs" aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>

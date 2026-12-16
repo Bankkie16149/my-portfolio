@@ -6,7 +6,7 @@ import ProjectCard from "@/app/components/Projectcard";
 import InternshipSection from "@/app/components/InternshipSection";
 import PersonalProjectSection from "@/app/components/PersonalProjectSection";
 import { MotionRoot, Reveal, StaggerGroup, StaggerItem } from "@/app/components/MotionPrimitives";
-import { MdArrowForward, MdPersonOutline, MdSchool, MdCheck, MdContentCopy } from "react-icons/md";
+import { MdPersonOutline, MdSchool, MdCheck, MdContentCopy } from "react-icons/md";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { profileData, projectsData, internshipsData, educationData } from "@/app/data/portfolio";
@@ -83,42 +83,36 @@ export default function Home() {
           >
             <div className="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
 
-            <div className="relative max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-10 sm:py-14 md:py-24">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="relative max-w-5xl mx-auto px-4 sm:px-6 md:px-8 py-10 sm:py-14 md:py-20">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-12 items-center">
                 
                 {/* Right on Desktop, Top on Mobile: Portrait in Subtle White Frame */}
-                <Reveal immediate delay={0.1} y={20} className="order-1 lg:order-2 lg:col-span-4 flex flex-col items-center lg:items-stretch gap-2">
-                  <div className="w-48 sm:w-60 lg:w-full p-1.5 rounded-[8px] border border-outline bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                    <div className="relative aspect-[3/4] rounded-[6px] overflow-hidden bg-surface-subtle">
-                      <Image
-                        src="/20241009_083423_368.JPG"
-                        alt="Portrait of Tanakorn Tipwarreerattana"
-                        fill
-                        priority
-                        className="object-cover object-top"
-                      />
+                <Reveal immediate delay={0.08} y={18} className="order-1 lg:order-2 lg:col-span-4 flex flex-col items-center lg:items-end">
+                  <div className="w-44 sm:w-52 lg:w-full lg:max-w-[280px] flex flex-col gap-2">
+                    <div className="p-1.5 rounded-[8px] border border-outline bg-surface-panel shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                      <div className="relative aspect-[4/5] rounded-[6px] overflow-hidden bg-surface-subtle">
+                        <Image
+                          src="/20241009_083423_368.JPG"
+                          alt="Portrait of Tanakorn Tipwarreerattana"
+                          fill
+                          priority
+                          className="object-cover object-top"
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div className="w-48 sm:w-60 lg:w-full flex items-center justify-between text-on-surface-muted px-1">
-                    <span className="font-mono text-[10px] sm:text-[11px] uppercase">
-                      {language === "th" ? "ชั้นปีที่ 3 • D.S.T." : "B.SC. D.S.T."}
-                    </span>
-                    <span className="font-mono text-[10px] sm:text-[11px] uppercase">MAHIDOL ICT</span>
+                    <div className="flex items-center justify-between text-on-surface-muted px-1">
+                      <span className="font-mono text-[10px] sm:text-[11px] uppercase">
+                        {language === "th" ? "ชั้นปีที่ 3 • D.S.T." : "B.SC. D.S.T."}
+                      </span>
+                      <span className="font-mono text-[10px] sm:text-[11px] uppercase">MAHIDOL ICT</span>
+                    </div>
                   </div>
                 </Reveal>
 
                 {/* Left on Desktop, Below Portrait on Mobile */}
-                <div className="order-2 lg:order-1 lg:col-span-8 flex flex-col gap-4 sm:gap-6">
+                <div className="order-2 lg:order-1 lg:col-span-8 flex flex-col justify-center gap-4 sm:gap-5">
                   <Reveal immediate delay={0} y={14}>
-                    <span className="font-mono text-xs font-medium text-primary uppercase tracking-wider">
-                      {language === "th"
-                        ? "ชั้นปีที่ 3 • คณะเทคโนโลยีสารสนเทศและการสื่อสาร (ICT)"
-                        : "Year 3 • Faculty of ICT, Mahidol University"}
-                    </span>
-                  </Reveal>
-
-                  <Reveal immediate delay={0.07} y={16}>
-                    <h1 className="font-display text-2xl sm:text-4xl md:text-[48px] font-bold tracking-[-0.025em] leading-[1.2] sm:leading-[1.18] text-on-surface text-balance">
+                    <h1 className="font-display text-2xl sm:text-4xl md:text-[44px] font-bold tracking-[-0.025em] leading-[1.22] sm:leading-[1.18] text-on-surface text-balance">
                       {language === "th" ? (
                         <>
                           สวัสดีครับ ผมชื่อ{" "}
@@ -133,63 +127,39 @@ export default function Home() {
                     </h1>
                   </Reveal>
 
-                  <Reveal immediate delay={0.14} y={16}>
-                    <p className="text-sm sm:text-base md:text-[17px] leading-[1.7] text-on-surface-body max-w-2xl text-pretty">
+                  <Reveal immediate delay={0.08} y={14}>
+                    <p className="text-sm sm:text-base md:text-[16.5px] leading-[1.75] text-on-surface-body max-w-xl text-pretty">
                       {language === "th" ? profile.bio : profile.bioEn}
                     </p>
                   </Reveal>
 
                   {/* Primary CTA + Bordered Secondary Links */}
-                  <Reveal immediate delay={0.2} y={14}>
-                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-1">
+                  <Reveal immediate delay={0.16} y={12}>
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-2">
                       <a
                         href={`mailto:${profile.email}`}
-                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[6px] bg-slate-cta text-on-primary text-sm font-medium hover:bg-primary transition-colors duration-150"
+                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[6px] bg-slate-cta text-on-primary text-sm font-medium hover:bg-primary transition-colors duration-150"
                       >
                         <span>{language === "th" ? "ติดต่ออีเมล" : "Contact Email"}</span>
-                        <MdArrowForward className="text-[16px]" aria-hidden="true" />
                       </a>
 
                       <a
                         href={profile.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
+                        className="inline-flex items-center justify-center px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
                       >
                         <span>LinkedIn</span>
-                        <span className="font-mono text-xs text-primary" aria-hidden="true">↗</span>
                       </a>
 
                       <a
                         href={profile.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
+                        className="inline-flex items-center justify-center px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
                       >
                         <span>GitHub</span>
-                        <span className="font-mono text-xs text-primary" aria-hidden="true">↗</span>
                       </a>
-                    </div>
-                  </Reveal>
-
-                  {/* 3-Item Horizontal Highlight Strip */}
-                  <Reveal immediate delay={0.26} y={12}>
-                    <div className="pt-4 mt-1 border-t border-outline flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-0 sm:divide-x sm:divide-outline">
-                      <div className="sm:pr-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "มหาวิทยาลัยมหิดล (ICT ปี 3)" : "Mahidol University (ICT Year 3)"}
-                        </span>
-                      </div>
-                      <div className="sm:px-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "5 โปรเจกต์เว็บ & มือถือ" : "5 Web & Mobile Projects"}
-                        </span>
-                      </div>
-                      <div className="sm:pl-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "Front-end & Full-Stack" : "Front-end & Full-Stack"}
-                        </span>
-                      </div>
                     </div>
                   </Reveal>
                 </div>
@@ -272,7 +242,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-primary hover:underline"
                     >
-                      LinkedIn ↗
+                      LinkedIn
                     </a>
                     <a
                       href={profile.github}
@@ -280,7 +250,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-primary hover:underline"
                     >
-                      GitHub ↗
+                      GitHub
                     </a>
                   </dd>
                 </div>
@@ -357,10 +327,9 @@ export default function Home() {
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-on-surface-body hover:text-primary transition-colors duration-150 shrink-0 self-start sm:self-auto"
+                className="inline-flex items-center text-sm font-medium text-on-surface-body hover:text-primary transition-colors duration-150 shrink-0 self-start sm:self-auto"
               >
                 <span>{language === "th" ? "ดู GitHub ทั้งหมด" : "View all on GitHub"}</span>
-                <span className="font-mono text-xs" aria-hidden="true">↗</span>
               </a>
             </div>
           </Reveal>

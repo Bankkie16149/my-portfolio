@@ -3,6 +3,7 @@
 import { createClient } from '@/utils/supabase/client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
@@ -85,9 +86,9 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <a href="/" className="inline-block mt-8 text-sm font-medium text-teal-600 hover:text-teal-700 transition-colors">
-          &larr; กลับหน้าเว็บไซต์
-        </a>
+        <Link href="/" className="inline-block mt-8 text-sm font-medium text-teal-600 hover:text-teal-700 transition-colors">
+          กลับหน้าเว็บไซต์
+        </Link>
       </div>
     </div>
   )
