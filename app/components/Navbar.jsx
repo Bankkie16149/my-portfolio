@@ -135,7 +135,6 @@ export default function Navbar() {
                   className="py-3.5 text-sm font-medium text-on-surface-body hover:text-on-surface transition-colors flex items-center justify-between"
                 >
                   <span>{language === "th" ? item.th : item.en}</span>
-                  <span className="font-mono text-xs text-on-surface-muted">↗</span>
                 </a>
               ))}
               <div className="pt-4 mt-1 flex flex-col sm:flex-row gap-2.5 border-t border-outline/70">

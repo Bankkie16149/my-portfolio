@@ -203,10 +203,9 @@ const ProjectCard = ({
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                    className="inline-flex items-center text-sm font-medium text-primary hover:underline"
                   >
                     <span>{shortLabel}</span>
-                    <span className="font-mono text-xs" aria-hidden="true">↗</span>
                   </a>
                 );
               })}
@@ -319,14 +318,13 @@ const ProjectCard = ({
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[6px] text-xs sm:text-sm font-medium transition-colors duration-150 ${
+                      className={`inline-flex items-center justify-center px-3.5 py-2 rounded-[6px] text-xs sm:text-sm font-medium transition-colors duration-150 ${
                         idx === 0
                           ? "bg-slate-cta text-on-primary hover:bg-primary"
                           : "border border-outline-strong text-on-surface hover:border-primary hover:text-primary"
                       }`}
                     >
                       <span>{language === "th" ? item.labelTh : item.labelEn}</span>
-                      <span className="font-mono text-xs" aria-hidden="true">↗</span>
                     </a>
                   ))}
                 </div>

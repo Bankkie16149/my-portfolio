@@ -6,7 +6,7 @@ import ProjectCard from "@/app/components/Projectcard";
 import InternshipSection from "@/app/components/InternshipSection";
 import PersonalProjectSection from "@/app/components/PersonalProjectSection";
 import { MotionRoot, Reveal, StaggerGroup, StaggerItem } from "@/app/components/MotionPrimitives";
-import { MdArrowForward, MdPersonOutline, MdSchool, MdCheck, MdContentCopy } from "react-icons/md";
+import { MdPersonOutline, MdSchool, MdCheck, MdContentCopy } from "react-icons/md";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { profileData, projectsData, internshipsData, educationData } from "@/app/data/portfolio";
@@ -110,11 +110,7 @@ export default function Home() {
                 {/* Left on Desktop, Below Portrait on Mobile */}
                 <div className="order-2 lg:order-1 lg:col-span-8 flex flex-col gap-4 sm:gap-6">
                   <Reveal immediate delay={0} y={14}>
-                    <span className="font-mono text-xs font-medium text-primary uppercase tracking-wider">
-                      {language === "th"
-                        ? "ชั้นปีที่ 3 • คณะเทคโนโลยีสารสนเทศและการสื่อสาร (ICT)"
-                        : "Year 3 • Faculty of ICT, Mahidol University"}
-                    </span>
+                    
                   </Reveal>
 
                   <Reveal immediate delay={0.07} y={16}>
@@ -144,54 +140,33 @@ export default function Home() {
                     <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-1">
                       <a
                         href={`mailto:${profile.email}`}
-                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[6px] bg-slate-cta text-on-primary text-sm font-medium hover:bg-primary transition-colors duration-150"
+                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[6px] bg-slate-cta text-on-primary text-sm font-medium hover:bg-primary transition-colors duration-150"
                       >
                         <span>{language === "th" ? "ติดต่ออีเมล" : "Contact Email"}</span>
-                        <MdArrowForward className="text-[16px]" aria-hidden="true" />
                       </a>
 
                       <a
                         href={profile.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
+                        className="inline-flex items-center justify-center px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
                       >
                         <span>LinkedIn</span>
-                        <span className="font-mono text-xs text-primary" aria-hidden="true">↗</span>
                       </a>
 
                       <a
                         href={profile.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
+                        className="inline-flex items-center justify-center px-4 py-2.5 rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface text-sm font-medium hover:border-on-surface hover:text-primary transition-colors duration-150"
                       >
                         <span>GitHub</span>
-                        <span className="font-mono text-xs text-primary" aria-hidden="true">↗</span>
                       </a>
                     </div>
                   </Reveal>
 
                   {/* 3-Item Horizontal Highlight Strip */}
-                  <Reveal immediate delay={0.26} y={12}>
-                    <div className="pt-4 mt-1 border-t border-outline flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-0 sm:divide-x sm:divide-outline">
-                      <div className="sm:pr-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "มหาวิทยาลัยมหิดล (ICT ปี 3)" : "Mahidol University (ICT Year 3)"}
-                        </span>
-                      </div>
-                      <div className="sm:px-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "5 โปรเจกต์เว็บ & มือถือ" : "5 Web & Mobile Projects"}
-                        </span>
-                      </div>
-                      <div className="sm:pl-5">
-                        <span className="font-mono text-xs font-medium text-on-surface">
-                          {language === "th" ? "Front-end & Full-Stack" : "Front-end & Full-Stack"}
-                        </span>
-                      </div>
-                    </div>
-                  </Reveal>
+                  
                 </div>
 
               </div>
@@ -272,7 +247,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-primary hover:underline"
                     >
-                      LinkedIn ↗
+                      LinkedIn
                     </a>
                     <a
                       href={profile.github}
@@ -280,7 +255,7 @@ export default function Home() {
                       rel="noopener noreferrer"
                       className="text-sm font-medium text-primary hover:underline"
                     >
-                      GitHub ↗
+                      GitHub
                     </a>
                   </dd>
                 </div>
@@ -357,10 +332,9 @@ export default function Home() {
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-on-surface-body hover:text-primary transition-colors duration-150 shrink-0 self-start sm:self-auto"
+                className="inline-flex items-center text-sm font-medium text-on-surface-body hover:text-primary transition-colors duration-150 shrink-0 self-start sm:self-auto"
               >
                 <span>{language === "th" ? "ดู GitHub ทั้งหมด" : "View all on GitHub"}</span>
-                <span className="font-mono text-xs" aria-hidden="true">↗</span>
               </a>
             </div>
           </Reveal>
