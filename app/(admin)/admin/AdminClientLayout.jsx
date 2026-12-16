@@ -42,14 +42,14 @@ export default function AdminClientLayout({ user, children }) {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col">
-      {/* Sticky Frosted Monochrome Header (Matches Main Portfolio Navbar) */}
+      {/* Sticky Frosted Monochrome Header */}
       <header className="sticky top-0 z-40 bg-surface/75 backdrop-blur-md border-b border-outline/60">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Left: Brand & Nav Tabs */}
-          <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 h-14 flex items-center justify-between gap-3">
+          {/* Left: Brand & Desktop Nav Links */}
+          <div className="flex items-center gap-5 sm:gap-6 min-w-0">
             <Link
               href="/admin"
-              className="inline-flex items-center gap-2 text-on-surface hover:opacity-75 transition-opacity shrink-0"
+              className="inline-flex items-center gap-1.5 text-on-surface hover:opacity-75 transition-opacity shrink-0"
             >
               <span className="font-mono text-xs font-semibold tracking-wider uppercase">
                 TANAKORN
@@ -59,7 +59,7 @@ export default function AdminClientLayout({ user, children }) {
               </span>
             </Link>
 
-            <nav aria-label="Admin navigation" className="flex items-center gap-4 sm:gap-5">
+            <nav aria-label="Admin navigation" className="hidden sm:flex items-center gap-5">
               {navLinks.map((item) => {
                 const isActive = pathname === item.href
                 return (
@@ -67,7 +67,7 @@ export default function AdminClientLayout({ user, children }) {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`text-xs sm:text-sm transition-colors duration-150 whitespace-nowrap ${
+                    className={`text-sm transition-colors duration-150 whitespace-nowrap ${
                       isActive
                         ? 'font-semibold text-on-surface'
                         : 'font-medium text-on-surface-muted hover:text-on-surface'
@@ -81,8 +81,8 @@ export default function AdminClientLayout({ user, children }) {
           </div>
 
           {/* Right: Live Pill, Back to Site & Sign Out */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="hidden md:inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] border border-outline bg-surface-panel font-mono text-[11px] text-on-surface-body">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-[4px] border border-outline bg-surface-panel font-mono text-[10px] text-on-surface-body">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
@@ -92,9 +92,9 @@ export default function AdminClientLayout({ user, children }) {
 
             <Link
               href="/"
-              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-on-surface bg-surface-panel border border-outline-strong hover:border-on-surface rounded-[6px] transition-colors whitespace-nowrap"
+              className="inline-flex items-center px-2.5 sm:px-3 py-1.5 text-xs font-medium text-on-surface bg-surface-panel border border-outline-strong hover:border-on-surface rounded-[6px] transition-colors whitespace-nowrap"
             >
-              กลับสู่หน้าหลัก
+              กลับหน้าหลัก
             </Link>
 
             <button
@@ -104,20 +104,50 @@ export default function AdminClientLayout({ user, children }) {
               aria-label="ออกจากระบบ"
               className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] border border-outline bg-surface-panel text-on-surface-muted hover:border-red-300 hover:text-red-600 transition-colors cursor-pointer"
             >
-              <MdLogout className="text-[16px]" aria-hidden="true" />
+              <MdLogout className="text-[15px]" aria-hidden="true" />
             </button>
           </div>
         </div>
 
+        {/* Mobile Sub-Nav Row (< sm) */}
+        <nav
+          aria-label="Mobile admin navigation"
+          className="sm:hidden border-t border-outline/60 px-4 h-10 flex items-center justify-between"
+        >
+          <div className="flex items-center gap-5">
+            {navLinks.map((item) => {
+              const isActive = pathname === item.href
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`text-xs transition-colors duration-150 whitespace-nowrap ${
+                    isActive
+                      ? 'font-semibold text-on-surface'
+                      : 'font-medium text-on-surface-muted hover:text-on-surface'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
+          </div>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-on-surface-muted tabular-nums">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            LIVE: {liveCount}
+          </span>
+        </nav>
+
         {/* Subtle Bottom Soft Fade */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -bottom-4 h-4 bg-gradient-to-b from-surface/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 -bottom-3 h-3 bg-gradient-to-b from-surface/60 to-transparent"
         />
       </header>
 
-      {/* Main Content Container (Matches max-w-5xl Rhythm) */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-10">
+      {/* Main Content Container */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 md:px-8 py-5 sm:py-7 md:py-8">
         {children}
       </main>
     </div>

@@ -108,18 +108,18 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-outline">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-outline">
         <div>
-          <span className="font-mono text-xs font-medium text-on-surface-muted uppercase tracking-wider">
+          <span className="font-mono text-[11px] font-medium text-on-surface-muted uppercase tracking-wider">
             ADMIN / OVERVIEW
           </span>
-          <h1 className="font-display text-2xl sm:text-[30px] font-semibold tracking-[-0.02em] leading-tight text-on-surface mt-1">
+          <h1 className="font-display text-lg sm:text-xl md:text-2xl font-semibold tracking-[-0.02em] leading-tight text-on-surface mt-0.5">
             สถิติผู้เข้าชมพอร์ตโฟลิโอ
           </h1>
-          <p className="text-xs sm:text-sm text-on-surface-body mt-1">
-            สรุปข้อมูลภาพรวม แนวโน้มการเข้าชมรายสัปดาห์ และสัดส่วนเบราว์เซอร์
+          <p className="text-xs text-on-surface-body mt-0.5">
+            สรุปภาพรวม แนวโน้มรายสัปดาห์ และสัดส่วนเบราว์เซอร์
           </p>
         </div>
 
@@ -127,127 +127,129 @@ export default function AdminDashboard() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface transition-colors cursor-pointer"
           >
-            <MdRefresh className="text-[15px]" aria-hidden="true" />
+            <MdRefresh className="text-[14px]" aria-hidden="true" />
             <span>รีเฟรช</span>
           </button>
           <button
             type="button"
             onClick={clearLogs}
-            className="px-3 py-2 text-xs font-medium rounded-[6px] border border-red-200 bg-surface-panel text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-red-200 bg-surface-panel text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors cursor-pointer"
           >
             ล้างสถิติ
           </button>
         </div>
       </div>
 
-      {/* Overview KPI Cards (4 Columns) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-muted">
+      {/* Overview KPI Cards (2-col on mobile, 4-col on lg) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-muted truncate">
               TOTAL VISITS
             </span>
-            <span className="px-2 py-0.5 rounded-[4px] bg-accent-subtle text-primary font-mono text-[10px] font-medium">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-[4px] bg-accent-subtle text-primary font-mono text-[10px] font-medium shrink-0">
               ACTIVE
             </span>
           </div>
           <div>
-            <div className="font-display text-3xl font-bold text-on-surface tabular-nums">
+            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
               {totalVisits}
             </div>
-            <p className="text-xs text-on-surface-muted mt-1">ผู้เข้าชมทั้งหมด</p>
+            <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ผู้เข้าชมทั้งหมด</p>
           </div>
         </div>
 
-        <div className="bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-muted">
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-muted truncate">
               UNIQUE IP
             </span>
-            <span className="px-2 py-0.5 rounded-[4px] border border-outline bg-surface text-on-surface-muted font-mono text-[10px]">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-[4px] border border-outline bg-surface text-on-surface-muted font-mono text-[10px] shrink-0">
               DISTINCT
             </span>
           </div>
           <div>
-            <div className="font-display text-3xl font-bold text-on-surface tabular-nums">
+            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
               {uniqueIPs}
             </div>
-            <p className="text-xs text-on-surface-muted mt-1">ผู้เข้าชมไม่ซ้ำ</p>
+            <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ผู้เข้าชมไม่ซ้ำ</p>
           </div>
         </div>
 
-        <div className="bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-muted">
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-muted truncate">
               TODAY
             </span>
-            <span className="px-2 py-0.5 rounded-[4px] border border-outline bg-surface text-on-surface-muted font-mono text-[10px]">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-[4px] border border-outline bg-surface text-on-surface-muted font-mono text-[10px] shrink-0">
               24H
             </span>
           </div>
           <div>
-            <div className="font-display text-3xl font-bold text-on-surface tabular-nums">
+            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
               {todayVisits}
             </div>
-            <p className="text-xs text-on-surface-muted mt-1">เข้าชมวันนี้</p>
+            <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">เข้าชมวันนี้</p>
           </div>
         </div>
 
-        <div className="bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-on-surface-muted">
-              TOP SECTION
-            </span>
-          </div>
-          <div>
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-2 min-w-0">
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-muted">
+            TOP SECTION
+          </span>
+          <div className="min-w-0">
             <div
-              className="font-display text-base font-semibold text-on-surface truncate"
+              className="font-display text-sm sm:text-base font-semibold text-on-surface truncate"
               title={mostViewedSection}
             >
               {mostViewedSection}
             </div>
-            <p className="text-xs text-on-surface-muted mt-1">ส่วนที่คนสนใจมากที่สุด</p>
+            <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ส่วนที่สนใจมากสุด</p>
           </div>
         </div>
       </div>
 
       {/* Traffic Trends & Browser Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* 7-Day Bar Chart */}
-        <div className="lg:col-span-8 bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between">
-          <div className="flex items-baseline justify-between gap-2 pb-4 border-b border-outline">
+        <div className="lg:col-span-8 bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between">
+          <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-outline">
             <div>
-              <h2 className="font-display text-base font-semibold text-on-surface">
+              <h2 className="font-display text-sm sm:text-base font-semibold text-on-surface">
                 สถิติการเข้าชมรายวัน (7 วันล่าสุด)
               </h2>
-              <p className="text-xs text-on-surface-muted mt-0.5">
+              <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">
                 แนวโน้มจำนวนครั้งที่เปิดดูเว็บไซต์ในสัปดาห์นี้
               </p>
             </div>
-            <span className="font-mono text-[11px] text-on-surface-muted uppercase shrink-0">
+            <span className="font-mono text-[10px] sm:text-[11px] text-on-surface-muted uppercase shrink-0">
               7D TREND
             </span>
           </div>
 
-          <div className="pt-6 pb-2">
-            <div className="relative w-full h-44 sm:h-52 flex items-end justify-between gap-2 px-1">
+          <div className="pt-5 pb-1">
+            <div className="relative w-full h-44 sm:h-52 flex items-end justify-between gap-1.5 sm:gap-2 px-1">
               {chartData.map((d, i) => {
                 const heightPct = maxCount === 0 ? 0 : (d.count / maxCount) * 100;
                 return (
-                  <div key={i} className="flex flex-col items-center gap-2 flex-1 group">
+                  <div key={i} className="flex flex-col items-center gap-1.5 flex-1 group">
                     <div className="w-full relative h-32 sm:h-40 flex items-end justify-center">
                       <div
-                        className="w-full max-w-[2rem] bg-primary/25 group-hover:bg-primary rounded-t-[4px] transition-colors duration-200 relative"
-                        style={{ height: `${heightPct}%`, minHeight: d.count > 0 ? '4px' : '0' }}
+                        className="w-full max-w-[1.5rem] sm:max-w-[1.85rem] bg-primary/30 group-hover:bg-primary rounded-t-[4px] transition-colors duration-200 relative"
+                        style={{ height: `${heightPct}%`, minHeight: d.count > 0 ? '6px' : '0' }}
                       >
-                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 bg-slate-cta text-on-primary font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] transition-opacity tabular-nums">
-                          {d.count}
-                        </div>
+                        {d.count > 0 && (
+                          <div className="absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-on-surface-muted group-hover:text-on-surface font-medium tabular-nums">
+                            {d.count}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <span className="font-mono text-[11px] text-on-surface-muted">{d.day}</span>
+                    <span className="font-mono text-[10px] sm:text-[11px] text-on-surface-muted">
+                      {d.day}
+                    </span>
                   </div>
                 );
               })}
@@ -256,18 +258,18 @@ export default function AdminDashboard() {
         </div>
 
         {/* Browser Breakdown */}
-        <div className="lg:col-span-4 bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between">
           <div>
-            <div className="pb-4 border-b border-outline">
-              <h2 className="font-display text-base font-semibold text-on-surface">
+            <div className="pb-3 border-b border-outline">
+              <h2 className="font-display text-sm sm:text-base font-semibold text-on-surface">
                 สัดส่วนเบราว์เซอร์
               </h2>
-              <p className="text-xs text-on-surface-muted mt-0.5">
-                ผู้เข้าชมเปิดจากเบราว์เซอร์ใดมากที่สุด
+              <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">
+                เบราว์เซอร์ที่ผู้เข้าชมใช้งานมากที่สุด
               </p>
             </div>
 
-            <div className="space-y-4 pt-5">
+            <div className="space-y-3.5 pt-4">
               <div>
                 <div className="flex justify-between text-xs font-medium text-on-surface mb-1.5">
                   <span>Google Chrome</span>

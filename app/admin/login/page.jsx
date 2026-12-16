@@ -49,7 +49,7 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="bg-surface-panel border border-outline rounded-[8px] p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="bg-surface-panel border border-outline rounded-[8px] p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div className="flex items-center gap-3 pb-5 mb-6 border-b border-outline">
             <div className="w-9 h-9 rounded-[6px] border border-outline bg-surface-subtle text-on-surface flex items-center justify-center shrink-0">
               <MdLockOutline className="text-[18px]" aria-hidden="true" />
