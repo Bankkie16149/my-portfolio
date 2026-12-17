@@ -1,25 +1,5 @@
 /** @type {import('next').NextConfig} */
-const isDev = process.env.NODE_ENV === "development";
-
-const cspDirectives = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
-  "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-  ...(!isDev ? ["upgrade-insecure-requests"] : []),
-];
-
 const securityHeaders = [
-  {
-    key: "Content-Security-Policy",
-    value: cspDirectives.join("; "),
-  },
   {
     key: "X-Content-Type-Options",
     value: "nosniff",

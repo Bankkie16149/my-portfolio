@@ -66,14 +66,12 @@ export default function Navbar() {
               </span>
             </button>
 
-            {/* Primary Contact CTA */}
-            
-
-            {/* Subtle Admin Access */}
+            {/* Subtle Console Access */}
             <Link
-              href="/admin/login"
-              aria-label="Admin Login"
-              title="Admin Login"
+              href="/tk-console/login"
+              aria-label="Sign in"
+              title="Sign in"
+              rel="nofollow"
               className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] border border-outline/80 bg-surface-panel/70 text-on-surface-muted hover:border-outline-strong hover:text-on-surface transition-colors duration-150"
             >
               <MdLockOutline className="text-[16px]" aria-hidden="true" />
@@ -138,14 +136,14 @@ export default function Navbar() {
                 </a>
               ))}
               <div className="pt-4 mt-1 flex flex-col sm:flex-row gap-2.5 border-t border-outline/70">
-                
                 <Link
-                  href="/admin/login"
+                  href="/tk-console/login"
+                  rel="nofollow"
                   onClick={() => setIsMenuOpen(false)}
                   className="w-full sm:w-auto py-3 px-4 rounded-[6px] border border-outline text-on-surface-muted text-sm font-medium text-center hover:border-outline-strong hover:text-on-surface transition-colors inline-flex items-center justify-center gap-2"
                 >
                   <MdLockOutline className="text-[16px]" aria-hidden="true" />
-                  <span>Admin Login</span>
+                  <span>{language === "th" ? "เข้าสู่ระบบ" : "Sign in"}</span>
                 </Link>
               </div>
             </nav>

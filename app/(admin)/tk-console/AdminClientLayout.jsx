@@ -17,9 +17,9 @@ import { createClient } from '@/utils/supabase/client'
 import { SMOOTH_EASE } from '@/app/components/MotionPrimitives'
 
 const NAV_LINKS = [
-  { href: '/admin', label: 'ภาพรวม', Icon: MdDashboard },
-  { href: '/admin/content', label: 'จัดการเนื้อหา', Icon: MdEditNote },
-  { href: '/admin/analytics', label: 'รายละเอียด Log', Icon: MdListAlt },
+  { href: '/tk-console', label: 'ภาพรวม', Icon: MdDashboard },
+  { href: '/tk-console/content', label: 'จัดการเนื้อหา', Icon: MdEditNote },
+  { href: '/tk-console/analytics', label: 'รายละเอียด Log', Icon: MdListAlt },
 ]
 
 export default function AdminClientLayout({ children }) {
@@ -58,7 +58,7 @@ export default function AdminClientLayout({ children }) {
   const handleSignOut = async () => {
     const supabase = createClient()
     await supabase.auth.signOut()
-    router.push('/admin/login')
+    router.push('/tk-console/login')
   }
 
   const liveBadge = (
@@ -129,7 +129,7 @@ export default function AdminClientLayout({ children }) {
       <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
         <div className="h-14 px-4 border-b border-outline flex items-center justify-between gap-2 shrink-0">
           <Link
-            href="/admin"
+            href="/tk-console"
             className="font-mono text-xs font-semibold tracking-tight text-on-surface hover:opacity-75 transition-opacity truncate"
           >
             ADMIN Management
@@ -152,7 +152,7 @@ export default function AdminClientLayout({ children }) {
             <MdMenu className="text-[19px]" aria-hidden="true" />
           </button>
           <Link
-            href="/admin"
+            href="/tk-console"
             className="font-mono text-xs font-semibold tracking-tight text-on-surface truncate"
           >
             ADMIN Management

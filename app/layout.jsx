@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { Plus_Jakarta_Sans, Kanit, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/app/context/LanguageContext"; 
@@ -116,13 +117,16 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get("x-nonce") || undefined;
+
   return (
     <html lang="th" className={`${jakarta.variable} ${kanit.variable} ${sourceCodePro.variable} scroll-smooth`}>
       <head>
         <meta name="google-site-verification" content="HZUb5gJ8irbx8BG3--7zJnXJmLW5wF1XM4RdWagFECk" />
         <script
           type="application/ld+json"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>

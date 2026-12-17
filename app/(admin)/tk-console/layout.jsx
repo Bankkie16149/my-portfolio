@@ -5,13 +5,20 @@ import Link from 'next/link'
 import { MdErrorOutline } from 'react-icons/md'
 import AdminClientLayout from './AdminClientLayout'
 
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
+
 export default async function AdminLayout({ children }) {
   const supabase = await createClient()
 
   const { data: { user }, error } = await supabase.auth.getUser()
 
   if (error || !user) {
-    redirect('/admin/login')
+    redirect('/tk-console/login')
   }
 
   if (!isAdminUser(user)) {

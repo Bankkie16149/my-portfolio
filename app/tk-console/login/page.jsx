@@ -28,7 +28,7 @@ export default function LoginPage() {
       setErrorMsg('อีเมลหรือรหัสผ่านไม่ถูกต้อง')
       setLoading(false)
     } else {
-      router.push('/admin')
+      router.push('/tk-console')
     }
   }
 
