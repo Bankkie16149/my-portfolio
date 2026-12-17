@@ -23,9 +23,28 @@ const NAV_LINKS = [
 ]
 
 export default function AdminClientLayout({ children }) {
+  const [liveCount, setLiveCount] = useState(0)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+
+  useEffect(() => {
+    const fetchLiveCount = async () => {
+      const supabase = createClient()
+      const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
+
+      const { count } = await supabase
+        .from('VisitorLog')
+        .select('*', { count: 'exact', head: true })
+        .gte('visitedAt', fiveMinutesAgo)
+
+      if (count !== null) setLiveCount(count)
+    }
+
+    fetchLiveCount()
+    const interval = setInterval(fetchLiveCount, 30000)
+    return () => clearInterval(interval)
+  }, [])
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -42,32 +61,45 @@ export default function AdminClientLayout({ children }) {
     router.push('/admin/login')
   }
 
+  const liveBadge = (
+    <span
+      title={`ผู้เข้าชมออนไลน์ใน 5 นาทีล่าสุด: ${liveCount} คน`}
+      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-surface border border-outline font-mono text-[10px] text-on-surface-body tabular-nums shrink-0"
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
+      </span>
+      <span>{liveCount}</span>
+    </span>
+  )
+
   const renderSidebarContent = (onNavigate) => (
     <div className="flex flex-col h-full justify-between">
-      {/* Top: Brand + Navigation */}
+      {/* Top: Brand + Live Badge + Navigation */}
       <div className="flex flex-col min-h-0 flex-1">
-        <div className="h-14 px-5 border-b border-outline flex items-center justify-between shrink-0">
+        <div className="h-14 px-4 border-b border-outline flex items-center justify-between gap-2 shrink-0">
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="inline-flex items-center gap-1.5 text-on-surface hover:opacity-75 transition-opacity"
+            className="font-mono text-xs font-semibold tracking-tight text-on-surface hover:opacity-75 transition-opacity truncate"
           >
-            <span className="font-mono text-xs font-semibold tracking-wider uppercase">
-              TANAKORN
-            </span>
-            <span className="font-mono text-[10px] text-on-surface-muted">/ ADMIN</span>
+            ADMIN Management
           </Link>
 
-          {onNavigate && (
-            <button
-              type="button"
-              onClick={onNavigate}
-              aria-label="ปิดเมนู"
-              className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
-            >
-              <MdClose className="text-[18px]" aria-hidden="true" />
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {liveBadge}
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={onNavigate}
+                aria-label="ปิดเมนู"
+                className="lg:hidden inline-flex items-center justify-center w-7 h-7 rounded-[6px] text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
+              >
+                <MdClose className="text-[17px]" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -125,7 +157,7 @@ export default function AdminClientLayout({ children }) {
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row">
       {/* Desktop Sticky Sidebar (lg+) */}
-      <aside className="hidden lg:block w-56 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
+      <aside className="hidden lg:block w-60 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
         {renderSidebarContent(undefined)}
       </aside>
 
@@ -143,21 +175,21 @@ export default function AdminClientLayout({ children }) {
           </button>
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 text-on-surface truncate"
+            className="font-mono text-xs font-semibold tracking-tight text-on-surface truncate"
           >
-            <span className="font-mono text-xs font-semibold tracking-wider uppercase">
-              TANAKORN
-            </span>
-            <span className="font-mono text-[10px] text-on-surface-muted">/ ADMIN</span>
+            ADMIN Management
           </Link>
         </div>
 
-        <Link
-          href="/"
-          className="inline-flex items-center px-2.5 py-1.5 rounded-[6px] border border-outline-strong bg-surface-panel text-xs font-medium text-on-surface hover:border-on-surface transition-colors shrink-0"
-        >
-          กลับหน้าหลัก
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          {liveBadge}
+          <Link
+            href="/"
+            className="inline-flex items-center px-2.5 py-1.5 rounded-[6px] border border-outline-strong bg-surface-panel text-xs font-medium text-on-surface hover:border-on-surface transition-colors"
+          >
+            กลับหน้าหลัก
+          </Link>
+        </div>
       </header>
 
       {/* Mobile & Tablet Slide-over Drawer */}
@@ -178,7 +210,7 @@ export default function AdminClientLayout({ children }) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-              className="relative z-10 w-60 max-w-[80vw] bg-surface-panel border-r border-outline h-full shadow-xl"
+              className="relative z-10 w-64 max-w-[82vw] bg-surface-panel border-r border-outline h-full shadow-xl"
             >
               {renderSidebarContent(() => setDrawerOpen(false))}
             </motion.aside>
