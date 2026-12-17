@@ -8,8 +8,8 @@
     "start": "next start -p $POR",
     "lint": "eslint",
     "db:new": "npx supabase migration new",
-    "db:migrate": "npx supabase db push",
-    "db:status": "npx supabase migration list"
+    "db:migrate": "npx supabase db push --linked",
+    "db:status": "npx supabase migration list --linked"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
