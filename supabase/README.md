@@ -1,31 +1,37 @@
-# Supabase Database Migrations
+# Supabase Database Migrations & Admin Role Setup
 
-โปรเจกต์นี้จัดการ Schema และ RLS Policies ของตาราง `public."VisitorLog"` ผ่านโฟลเดอร์ `supabase/migrations/`
+โปรเจกต์นี้จัดการ Schema และ RLS Policies ผ่านโฟลเดอร์ `supabase/migrations/` โดยไม่ hardcode อีเมลแอดมินไว้ในโค้ดหรือไฟล์ SQL
 
-## ขั้นตอนการใช้งานครั้งแรก (เชื่อมต่อกับ Supabase Project)
+## 1. ขั้นตอนการดัน Migration
 
 1. ล็อกอิน Supabase CLI:
    ```bash
    npx supabase login
    ```
-2. ผูกโปรเจกต์เข้ากับ Project Ref บน Supabase (ดูได้จาก URL ของ Dashboard เช่น `https://supabase.com/dashboard/project/<PROJECT_REF>`):
+2. ผูกโปรเจกต์เข้ากับ Project Ref บน Supabase:
    ```bash
    npx supabase link --project-ref <PROJECT_REF>
    ```
-3. ตรวจสอบสถานะ Migration:
-   ```bash
-   npm run db:status
-   ```
-4. ดัน Migration ขึ้นฐานข้อมูลจริง:
+3. ดัน Migration ขึ้นฐานข้อมูลจริง:
    ```bash
    npm run db:migrate
    ```
 
-## เมื่อต้องการแก้ตารางหรือเพิ่มคอลัมน์ในอนาคต
+## 2. การกำหนดสิทธิ์ Admin (ทำครั้งเดียวใน Supabase SQL Editor)
 
-1. สร้างไฟล์ Migration ใหม่:
-   ```bash
-   npm run db:new add_column_name
-   ```
-2. เขียนคำสั่ง SQL ในไฟล์ที่ถูกสร้างขึ้นใน `supabase/migrations/`
-3. รัน `npm run db:migrate` เพื่ออัปเดตฐานข้อมูลจริง
+ระบบ RLS ใช้ฟังก์ชัน `public.is_admin()` ที่ตรวจจาก `app_metadata.role = 'admin'` ให้รันคำสั่งนี้ใน **Supabase SQL Editor** เพื่อมอบสิทธิ์แอดมินให้บัญชีของคุณ (แล้ว Sign Out / Sign In ใหม่เพื่อให้ JWT อัปเดต):
+
+```sql
+UPDATE auth.users
+SET raw_app_meta_data = COALESCE(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+WHERE email = 'your-admin-email@example.com';
+```
+
+และตั้งค่า Environment Variable `ADMIN_EMAIL` ใน `.env.local` และ **Vercel Project Settings → Environment Variables** ให้ตรงกับอีเมลแอดมินของคุณด้วย
+
+## 3. เมื่อต้องการแก้ตารางหรือเพิ่มคอลัมน์ในอนาคต
+
+```bash
+npm run db:new add_column_name
+npm run db:migrate
+```

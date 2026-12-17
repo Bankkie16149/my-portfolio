@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/utils/supabase/server';
-
-const ADMIN_EMAIL = 'hoing11111@gmail.com';
+import { requireAdminApi } from '@/utils/auth/admin';
 
 const SECTION_CONFIG = {
   profile: {
@@ -68,12 +66,8 @@ const pickFields = (body, allowedFields) => {
 };
 
 async function requireAdmin() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user || user.email !== ADMIN_EMAIL) {
-    return { supabase, error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
-  }
-  return { supabase, error: null };
+  const { supabase, errorResponse } = await requireAdminApi();
+  return { supabase, error: errorResponse };
 }
 
 export async function GET(request, context) {

@@ -129,6 +129,15 @@ ALTER TABLE public.portfolio_projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.portfolio_personal_projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.portfolio_internships ENABLE ROW LEVEL SECURITY;
 
+-- Ensure role-based admin helper exists (no hardcoded emails)
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
+$$;
+
 -- Public Read Policies + Admin-Only Write Policies
 DO $$
 DECLARE
@@ -151,7 +160,7 @@ BEGIN
 
     EXECUTE format('DROP POLICY IF EXISTS "Admin write %s" ON public.%I;', tbl, tbl);
     EXECUTE format(
-      'CREATE POLICY "Admin write %s" ON public.%I FOR ALL TO authenticated USING ((auth.jwt() ->> ''email'') = ''hoing11111@gmail.com'') WITH CHECK ((auth.jwt() ->> ''email'') = ''hoing11111@gmail.com'');',
+      'CREATE POLICY "Admin write %s" ON public.%I FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());',
       tbl, tbl
     );
   END LOOP;
@@ -180,7 +189,7 @@ CREATE POLICY "Admin upload portfolio-media"
   TO authenticated
   WITH CHECK (
     bucket_id = 'portfolio-media'
-    AND (auth.jwt() ->> 'email') = 'hoing11111@gmail.com'
+    AND public.is_admin()
   );
 
 DROP POLICY IF EXISTS "Admin update portfolio-media" ON storage.objects;
@@ -189,7 +198,7 @@ CREATE POLICY "Admin update portfolio-media"
   TO authenticated
   USING (
     bucket_id = 'portfolio-media'
-    AND (auth.jwt() ->> 'email') = 'hoing11111@gmail.com'
+    AND public.is_admin()
   );
 
 DROP POLICY IF EXISTS "Admin delete portfolio-media" ON storage.objects;
@@ -198,5 +207,5 @@ CREATE POLICY "Admin delete portfolio-media"
   TO authenticated
   USING (
     bucket_id = 'portfolio-media'
-    AND (auth.jwt() ->> 'email') = 'hoing11111@gmail.com'
+    AND public.is_admin()
   );

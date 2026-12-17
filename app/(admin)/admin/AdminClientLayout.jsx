@@ -37,6 +37,7 @@ export default function AdminClientLayout({ user, children }) {
 
   const navLinks = [
     { href: '/admin', label: 'ภาพรวม' },
+    { href: '/admin/content', label: 'จัดการเนื้อหา' },
     { href: '/admin/analytics', label: 'รายละเอียด Log' },
   ]
 

@@ -1,18 +1,13 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { requireAdminApi } from '@/utils/auth/admin';
 
-const ADMIN_EMAIL = 'hoing11111@gmail.com';
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function POST(request) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user || user.email !== ADMIN_EMAIL) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const { supabase, errorResponse } = await requireAdminApi();
+    if (errorResponse) return errorResponse;
 
     const formData = await request.formData();
     const file = formData.get('file');

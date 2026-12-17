@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { requireAdminApi } from '@/utils/auth/admin';
 import crypto from 'crypto';
 
 export async function POST(request) {
@@ -77,14 +78,10 @@ export async function PATCH(request) {
   }
 }
 
-export async function GET(request) {
+export async function GET() {
   try {
-    const supabase = await createClient();
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.email !== 'hoing11111@gmail.com') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const { supabase, errorResponse } = await requireAdminApi();
+    if (errorResponse) return errorResponse;
 
     
     const { data: visitors, error } = await supabase
@@ -102,14 +99,10 @@ export async function GET(request) {
   }
 }
 
-export async function DELETE(request) {
+export async function DELETE() {
   try {
-    const supabase = await createClient();
-
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.email !== 'hoing11111@gmail.com') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const { supabase, errorResponse } = await requireAdminApi();
+    if (errorResponse) return errorResponse;
 
     
     const { error } = await supabase
