@@ -74,68 +74,37 @@ export default function AdminClientLayout({ children }) {
     </span>
   )
 
-  const renderSidebarContent = (onNavigate) => (
-    <div className="flex flex-col h-full justify-between">
-      {/* Top: Brand + Live Badge + Navigation */}
-      <div className="flex flex-col min-h-0 flex-1">
-        <div className="h-14 px-4 border-b border-outline flex items-center justify-between gap-2 shrink-0">
-          <Link
-            href="/admin"
-            onClick={onNavigate}
-            className="font-mono text-xs font-semibold tracking-tight text-on-surface hover:opacity-75 transition-opacity truncate"
-          >
-            ADMIN Management
-          </Link>
+  const renderNavAndFooter = (closeDrawer) => (
+    <>
+      <nav aria-label="Admin navigation" className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+        {NAV_LINKS.map(({ href, label, Icon }) => {
+          const isActive = pathname === href
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={closeDrawer}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2.5 lg:py-2 rounded-[6px] text-sm transition-colors duration-150 border ${
+                isActive
+                  ? 'bg-surface border-outline font-semibold text-on-surface'
+                  : 'border-transparent font-medium text-on-surface-muted hover:text-on-surface hover:bg-surface/60'
+              }`}
+            >
+              <Icon
+                className={`text-[17px] shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-muted'}`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{label}</span>
+            </Link>
+          )
+        })}
+      </nav>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {liveBadge}
-            {onNavigate && (
-              <button
-                type="button"
-                onClick={onNavigate}
-                aria-label="ปิดเมนู"
-                className="lg:hidden inline-flex items-center justify-center w-7 h-7 rounded-[6px] text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
-              >
-                <MdClose className="text-[17px]" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          <div className="px-2.5 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-on-surface-muted">
-            MENU
-          </div>
-          {NAV_LINKS.map(({ href, label, Icon }) => {
-            const isActive = pathname === href
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onNavigate}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-sm transition-colors duration-150 border ${
-                  isActive
-                    ? 'bg-surface border-outline font-semibold text-on-surface'
-                    : 'border-transparent font-medium text-on-surface-muted hover:text-on-surface hover:bg-surface/60'
-                }`}
-              >
-                <Icon
-                  className={`text-[17px] shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-muted'}`}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{label}</span>
-              </Link>
-            )
-          })}
-        </nav>
-      </div>
-
-      {/* Bottom: Back to Site & Sign Out */}
       <div className="p-3 border-t border-outline space-y-1.5 shrink-0">
         <Link
           href="/"
-          onClick={onNavigate}
+          onClick={closeDrawer}
           className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[6px] border border-outline-strong bg-surface-panel text-xs font-medium text-on-surface hover:border-on-surface transition-colors"
         >
           <MdPublic className="text-[15px] text-on-surface-muted" aria-hidden="true" />
@@ -151,17 +120,26 @@ export default function AdminClientLayout({ children }) {
           <span>ออกจากระบบ</span>
         </button>
       </div>
-    </div>
+    </>
   )
 
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row">
       {/* Desktop Sticky Sidebar (lg+) */}
-      <aside className="hidden lg:block w-60 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
-        {renderSidebarContent(undefined)}
+      <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
+        <div className="h-14 px-4 border-b border-outline flex items-center justify-between gap-2 shrink-0">
+          <Link
+            href="/admin"
+            className="font-mono text-xs font-semibold tracking-tight text-on-surface hover:opacity-75 transition-opacity truncate"
+          >
+            ADMIN Management
+          </Link>
+          {liveBadge}
+        </div>
+        {renderNavAndFooter(undefined)}
       </aside>
 
-      {/* Mobile & Tablet Top Bar (< lg) */}
+      {/* Mobile & Tablet Top Bar (< lg) — No duplicate buttons */}
       <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-surface/85 backdrop-blur-md border-b border-outline flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
@@ -181,18 +159,10 @@ export default function AdminClientLayout({ children }) {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {liveBadge}
-          <Link
-            href="/"
-            className="inline-flex items-center px-2.5 py-1.5 rounded-[6px] border border-outline-strong bg-surface-panel text-xs font-medium text-on-surface hover:border-on-surface transition-colors"
-          >
-            กลับหน้าหลัก
-          </Link>
-        </div>
+        {liveBadge}
       </header>
 
-      {/* Mobile & Tablet Slide-over Drawer */}
+      {/* Mobile & Tablet Slide-over Drawer — Clean header without repeating brand/live */}
       <AnimatePresence>
         {drawerOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex">
@@ -210,9 +180,22 @@ export default function AdminClientLayout({ children }) {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-              className="relative z-10 w-64 max-w-[82vw] bg-surface-panel border-r border-outline h-full shadow-xl"
+              className="relative z-10 w-64 max-w-[80vw] bg-surface-panel border-r border-outline h-full flex flex-col shadow-xl"
             >
-              {renderSidebarContent(() => setDrawerOpen(false))}
+              <div className="h-14 px-4 border-b border-outline flex items-center justify-between shrink-0">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-on-surface-muted">
+                  MENU
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="ปิดเมนู"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
+                >
+                  <MdClose className="text-[18px]" aria-hidden="true" />
+                </button>
+              </div>
+              {renderNavAndFooter(() => setDrawerOpen(false))}
             </motion.aside>
           </div>
         )}
@@ -220,7 +203,7 @@ export default function AdminClientLayout({ children }) {
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
           {children}
         </div>
       </main>
