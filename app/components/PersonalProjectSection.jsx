@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef, useId } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { MdZoomIn, MdCheckCircleOutline, MdVisibility, MdClose } from "react-icons/md";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -9,7 +9,7 @@ export default function PersonalProjectSection({ projects = [] }) {
   const { language } = useLanguage();
   const [activeProject, setActiveProject] = useState(null);
   const dialogRef = useRef(null);
-  const titleId = useId();
+  const titleId = "personal-project-dialog-title";
 
   useEffect(() => {
     const dialog = dialogRef.current;

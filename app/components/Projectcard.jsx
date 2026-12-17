@@ -1,10 +1,11 @@
 "use client";
-import { useState, useEffect, useRef, useId } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { MdClose, MdChevronLeft, MdChevronRight } from "react-icons/md";
 import { useLanguage } from "@/app/context/LanguageContext";
 
 const ProjectCard = ({
+  id,
   title,
   imageSrc,
   images,
@@ -20,7 +21,7 @@ const ProjectCard = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const dialogRef = useRef(null);
-  const titleId = useId();
+  const titleId = `project-dialog-${String(id || title).replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
   const galleryImages =
     images && images.length > 0 ? images : imageSrc ? [imageSrc] : [];
