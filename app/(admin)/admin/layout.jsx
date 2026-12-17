@@ -1,4 +1,5 @@
 import { createClient } from '@/utils/supabase/server'
+import { isAdminUser } from '@/utils/auth/admin'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { MdErrorOutline } from 'react-icons/md'
@@ -13,7 +14,7 @@ export default async function AdminLayout({ children }) {
     redirect('/admin/login')
   }
 
-  if (user.email !== 'hoing11111@gmail.com') {
+  if (!isAdminUser(user)) {
     return (
       <div className="relative min-h-screen bg-surface text-on-surface flex items-center justify-center p-4 overflow-hidden">
         <div className="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />

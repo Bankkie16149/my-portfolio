@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { requireAdminApi } from '@/utils/auth/admin';
 
 const isLocalOrInvalidIp = (ip) => {
   if (!ip || typeof ip !== 'string') return true;
@@ -17,11 +17,8 @@ const isLocalOrInvalidIp = (ip) => {
 
 export async function POST(request) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.email !== 'hoing11111@gmail.com') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const { errorResponse } = await requireAdminApi();
+    if (errorResponse) return errorResponse;
 
     const { ips } = await request.json();
 

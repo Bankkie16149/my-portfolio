@@ -3,11 +3,28 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { MdLogout } from 'react-icons/md'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  MdDashboard,
+  MdEditNote,
+  MdListAlt,
+  MdLogout,
+  MdMenu,
+  MdClose,
+  MdPublic,
+} from 'react-icons/md'
 import { createClient } from '@/utils/supabase/client'
+import { SMOOTH_EASE } from '@/app/components/MotionPrimitives'
 
-export default function AdminClientLayout({ user, children }) {
+const NAV_LINKS = [
+  { href: '/admin', label: 'ภาพรวม', Icon: MdDashboard },
+  { href: '/admin/content', label: 'จัดการเนื้อหา', Icon: MdEditNote },
+  { href: '/admin/analytics', label: 'รายละเอียด Log', Icon: MdListAlt },
+]
+
+export default function AdminClientLayout({ children }) {
   const [liveCount, setLiveCount] = useState(0)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
 
@@ -29,126 +46,166 @@ export default function AdminClientLayout({ user, children }) {
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    if (!drawerOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [drawerOpen])
+
   const handleSignOut = async () => {
     const supabase = createClient()
     await supabase.auth.signOut()
     router.push('/admin/login')
   }
 
-  const navLinks = [
-    { href: '/admin', label: 'ภาพรวม' },
-    { href: '/admin/analytics', label: 'รายละเอียด Log' },
-  ]
+  const liveBadge = (
+    <span
+      title={`ผู้เข้าชมออนไลน์ใน 5 นาทีล่าสุด: ${liveCount} คน`}
+      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-surface border border-outline font-mono text-[10px] text-on-surface-body tabular-nums shrink-0"
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
+      </span>
+      <span>{liveCount}</span>
+    </span>
+  )
+
+  const renderNavAndFooter = (closeDrawer) => (
+    <>
+      <nav aria-label="Admin navigation" className="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+        {NAV_LINKS.map(({ href, label, Icon }) => {
+          const isActive = pathname === href
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={closeDrawer}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex items-center gap-2.5 px-3 py-2.5 lg:py-2 rounded-[6px] text-sm transition-colors duration-150 border ${
+                isActive
+                  ? 'bg-surface border-outline font-semibold text-on-surface'
+                  : 'border-transparent font-medium text-on-surface-muted hover:text-on-surface hover:bg-surface/60'
+              }`}
+            >
+              <Icon
+                className={`text-[17px] shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-muted'}`}
+                aria-hidden="true"
+              />
+              <span className="truncate">{label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+
+      <div className="p-3 border-t border-outline space-y-1.5 shrink-0">
+        <Link
+          href="/"
+          onClick={closeDrawer}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[6px] border border-outline-strong bg-surface-panel text-xs font-medium text-on-surface hover:border-on-surface transition-colors"
+        >
+          <MdPublic className="text-[15px] text-on-surface-muted" aria-hidden="true" />
+          <span>กลับหน้าหลัก</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[6px] border border-outline bg-surface-panel text-xs font-medium text-on-surface-muted hover:border-red-300 hover:text-red-600 transition-colors cursor-pointer"
+        >
+          <MdLogout className="text-[15px]" aria-hidden="true" />
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </>
+  )
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
-      {/* Sticky Frosted Monochrome Header */}
-      <header className="sticky top-0 z-40 bg-surface/75 backdrop-blur-md border-b border-outline/60">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 h-14 flex items-center justify-between gap-3">
-          {/* Left: Brand & Desktop Nav Links */}
-          <div className="flex items-center gap-5 sm:gap-6 min-w-0">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 text-on-surface hover:opacity-75 transition-opacity shrink-0"
-            >
-              <span className="font-mono text-xs font-semibold tracking-wider uppercase">
-                TANAKORN
-              </span>
-              <span className="font-mono text-[11px] text-on-surface-muted hidden sm:inline">
-                / ADMIN
-              </span>
-            </Link>
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col lg:flex-row">
+      {/* Desktop Sticky Sidebar (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 bg-surface-panel border-r border-outline h-screen sticky top-0">
+        <div className="h-14 px-4 border-b border-outline flex items-center justify-between gap-2 shrink-0">
+          <Link
+            href="/admin"
+            className="font-mono text-xs font-semibold tracking-tight text-on-surface hover:opacity-75 transition-opacity truncate"
+          >
+            ADMIN Management
+          </Link>
+          {liveBadge}
+        </div>
+        {renderNavAndFooter(undefined)}
+      </aside>
 
-            <nav aria-label="Admin navigation" className="hidden sm:flex items-center gap-5">
-              {navLinks.map((item) => {
-                const isActive = pathname === item.href
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`text-sm transition-colors duration-150 whitespace-nowrap ${
-                      isActive
-                        ? 'font-semibold text-on-surface'
-                        : 'font-medium text-on-surface-muted hover:text-on-surface'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
-          </div>
-
-          {/* Right: Live Pill, Back to Site & Sign Out */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden md:inline-flex items-center gap-1.5 px-2 py-1 rounded-[4px] border border-outline bg-surface-panel font-mono text-[10px] text-on-surface-body">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
-              </span>
-              <span className="tabular-nums">LIVE: {liveCount}</span>
-            </div>
-
-            <Link
-              href="/"
-              className="inline-flex items-center px-2.5 sm:px-3 py-1.5 text-xs font-medium text-on-surface bg-surface-panel border border-outline-strong hover:border-on-surface rounded-[6px] transition-colors whitespace-nowrap"
-            >
-              กลับหน้าหลัก
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              title={`ออกจากระบบ (${user?.email || 'Admin'})`}
-              aria-label="ออกจากระบบ"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] border border-outline bg-surface-panel text-on-surface-muted hover:border-red-300 hover:text-red-600 transition-colors cursor-pointer"
-            >
-              <MdLogout className="text-[15px]" aria-hidden="true" />
-            </button>
-          </div>
+      {/* Mobile & Tablet Top Bar (< lg) — No duplicate buttons */}
+      <header className="lg:hidden sticky top-0 z-40 h-14 px-4 bg-surface/85 backdrop-blur-md border-b border-outline flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="เปิดเมนู Admin"
+            aria-expanded={drawerOpen}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-outline bg-surface-panel text-on-surface hover:border-outline-strong transition-colors cursor-pointer shrink-0"
+          >
+            <MdMenu className="text-[19px]" aria-hidden="true" />
+          </button>
+          <Link
+            href="/admin"
+            className="font-mono text-xs font-semibold tracking-tight text-on-surface truncate"
+          >
+            ADMIN Management
+          </Link>
         </div>
 
-        {/* Mobile Sub-Nav Row (< sm) */}
-        <nav
-          aria-label="Mobile admin navigation"
-          className="sm:hidden border-t border-outline/60 px-4 h-10 flex items-center justify-between"
-        >
-          <div className="flex items-center gap-5">
-            {navLinks.map((item) => {
-              const isActive = pathname === item.href
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`text-xs transition-colors duration-150 whitespace-nowrap ${
-                    isActive
-                      ? 'font-semibold text-on-surface'
-                      : 'font-medium text-on-surface-muted hover:text-on-surface'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              )
-            })}
-          </div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-on-surface-muted tabular-nums">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            LIVE: {liveCount}
-          </span>
-        </nav>
-
-        {/* Subtle Bottom Soft Fade */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -bottom-3 h-3 bg-gradient-to-b from-surface/60 to-transparent"
-        />
+        {liveBadge}
       </header>
 
-      {/* Main Content Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 md:px-8 py-5 sm:py-7 md:py-8">
-        {children}
+      {/* Mobile & Tablet Slide-over Drawer — Clean header without repeating brand/live */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setDrawerOpen(false)}
+              className="fixed inset-0 bg-obsidian/45 backdrop-blur-[2px]"
+              aria-hidden="true"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              className="relative z-10 w-64 max-w-[80vw] bg-surface-panel border-r border-outline h-full flex flex-col shadow-xl"
+            >
+              <div className="h-14 px-4 border-b border-outline flex items-center justify-between shrink-0">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-on-surface-muted">
+                  MENU
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="ปิดเมนู"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-on-surface-muted hover:text-on-surface hover:bg-surface transition-colors cursor-pointer"
+                >
+                  <MdClose className="text-[18px]" aria-hidden="true" />
+                </button>
+              </div>
+              {renderNavAndFooter(() => setDrawerOpen(false))}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
+          {children}
+        </div>
       </main>
     </div>
   )
