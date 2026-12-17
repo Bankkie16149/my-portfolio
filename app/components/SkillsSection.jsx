@@ -1,48 +1,33 @@
 "use client";
 import React from "react";
-import { MdDesktopWindows, MdDns, MdWidgets, MdCallSplit } from "react-icons/md";
+import {
+  MdDesktopWindows,
+  MdDns,
+  MdWidgets,
+  MdCallSplit,
+  MdCode,
+  MdStorage,
+  MdLayers,
+  MdBuild,
+} from "react-icons/md";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { Reveal, StaggerGroup, StaggerItem, SkillBar } from "@/app/components/MotionPrimitives";
 
-export default function SkillsSection() {
+const ICON_MAP = {
+  desktop: MdDesktopWindows,
+  dns: MdDns,
+  widgets: MdWidgets,
+  split: MdCallSplit,
+  code: MdCode,
+  storage: MdStorage,
+  layers: MdLayers,
+  build: MdBuild,
+};
+
+export default function SkillsSection({ skillGroups = [] }) {
   const { language } = useLanguage();
 
-  const skillsGroups = [
-    {
-      title: "Front-end",
-      Icon: MdDesktopWindows,
-      skills: [
-        { name: "HTML", percent: 80 },
-        { name: "CSS", percent: 85 },
-        { name: "JavaScript", percent: 65 },
-      ],
-    },
-    {
-      title: "Back-end",
-      Icon: MdDns,
-      skills: [
-        { name: "Node.js", percent: 50 },
-        { name: "MySQL", percent: 75 },
-      ],
-    },
-    {
-      title: "Framework",
-      Icon: MdWidgets,
-      skills: [
-        { name: "React.js", percent: 80 },
-        { name: "Vite", percent: 70 },
-        { name: "Tailwind", percent: 65 },
-      ],
-    },
-    {
-      title: "Version Control",
-      Icon: MdCallSplit,
-      skills: [
-        { name: "Git", percent: 70 },
-        { name: "GitHub", percent: 70 },
-      ],
-    },
-  ];
+  if (!skillGroups || skillGroups.length === 0) return null;
 
   return (
     <section
@@ -66,10 +51,10 @@ export default function SkillsSection() {
       </Reveal>
 
       <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {skillsGroups.map((group, gIdx) => {
-          const GroupIcon = group.Icon;
+        {skillGroups.map((group, gIdx) => {
+          const GroupIcon = ICON_MAP[group.iconKey] || MdCode;
           return (
-            <StaggerItem key={group.title} className="h-full">
+            <StaggerItem key={group.id || group.title} className="h-full">
               <div className="h-full bg-surface-panel border border-outline rounded-[8px] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-outline-strong transition-colors duration-200 flex flex-col gap-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-outline">
                   <GroupIcon className="text-[18px] text-primary shrink-0" aria-hidden="true" />
@@ -79,8 +64,8 @@ export default function SkillsSection() {
                 </div>
 
                 <div className="space-y-3.5">
-                  {group.skills.map((skill, sIdx) => (
-                    <div key={skill.name} className="space-y-1.5">
+                  {(group.skills || []).map((skill, sIdx) => (
+                    <div key={skill.id || skill.name} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-medium text-on-surface">
                           {skill.name}
