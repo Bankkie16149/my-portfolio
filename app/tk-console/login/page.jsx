@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { MdLockOutline } from 'react-icons/md'
+import { Spinner, TopLoadingBar, WakeUpNotice } from '@/app/components/LoadingPrimitives'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
@@ -34,6 +35,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen bg-surface text-on-surface flex flex-col items-center justify-center p-4 sm:p-6 overflow-hidden">
+      <TopLoadingBar active={loading} />
       <div className="hero-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
 
       <div className="relative z-10 w-full max-w-sm">
@@ -112,10 +114,15 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 px-4 py-2.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-sm font-medium transition-colors duration-150 cursor-pointer"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-sm font-medium transition-colors duration-150 cursor-pointer"
             >
-              {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
+              {loading && <Spinner size="xs" />}
+              <span>{loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}</span>
             </button>
+
+            <div className="flex justify-center">
+              <WakeUpNotice active={loading} message="กำลังปลุกเซิร์ฟเวอร์เพื่อยืนยันตัวตน..." />
+            </div>
           </form>
 
           <div className="mt-6 pt-4 border-t border-outline text-center">

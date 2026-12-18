@@ -10,10 +10,12 @@ import {
   MdRefresh,
 } from 'react-icons/md'
 import { useLanguage } from '@/app/context/LanguageContext'
+import { Spinner, Skeleton, TopLoadingBar, WakeUpNotice } from '@/app/components/LoadingPrimitives'
 
 export default function AnalyticsAdmin() {
   const [visitors, setVisitors] = useState([])
   const [loading, setLoading] = useState(true)
+  const [clearing, setClearing] = useState(false)
   const [ipInfo, setIpInfo] = useState({})
   const [loadingLocations, setLoadingLocations] = useState(false)
   const { language } = useLanguage()
@@ -68,7 +70,7 @@ export default function AnalyticsAdmin() {
       return
 
     try {
-      setLoading(true)
+      setClearing(true)
       const res = await fetch('/api/visitors', { method: 'DELETE' })
       if (res.ok) {
         setVisitors([])
@@ -77,7 +79,7 @@ export default function AnalyticsAdmin() {
     } catch (error) {
       console.error('Error clearing visitors:', error)
     } finally {
-      setLoading(false)
+      setClearing(false)
     }
   }
 
@@ -181,6 +183,8 @@ export default function AnalyticsAdmin() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
+      <TopLoadingBar active={loading || clearing} />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-outline">
         <div>
@@ -200,17 +204,18 @@ export default function AnalyticsAdmin() {
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-start sm:self-auto shrink-0">
           <button
             type="button"
+            disabled={loading || clearing}
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface disabled:opacity-60 transition-colors cursor-pointer"
           >
-            <MdRefresh className="text-[14px]" aria-hidden="true" />
-            <span>{language === 'th' ? 'รีเฟรช' : 'Refresh'}</span>
+            <MdRefresh className={`text-[14px] ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>{loading ? 'กำลังโหลด...' : language === 'th' ? 'รีเฟรช' : 'Refresh'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            disabled={visitors.length === 0}
+            disabled={visitors.length === 0 || loading}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface disabled:opacity-50 transition-colors cursor-pointer"
           >
             <MdDownload className="text-[14px]" aria-hidden="true" />
@@ -220,7 +225,7 @@ export default function AnalyticsAdmin() {
           <button
             type="button"
             onClick={handleExportJson}
-            disabled={visitors.length === 0}
+            disabled={visitors.length === 0 || loading}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-50 text-on-primary transition-colors cursor-pointer"
           >
             <MdDownload className="text-[14px]" aria-hidden="true" />
@@ -230,21 +235,35 @@ export default function AnalyticsAdmin() {
           <button
             type="button"
             onClick={handleClearLogs}
-            disabled={loading || visitors.length === 0}
+            disabled={loading || clearing || visitors.length === 0}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-red-200 bg-surface-panel text-red-600 hover:bg-red-50 hover:border-red-300 disabled:opacity-50 transition-colors cursor-pointer"
           >
-            <MdDeleteOutline className="text-[14px]" aria-hidden="true" />
-            <span>{language === 'th' ? 'ล้างประวัติ' : 'Clear'}</span>
+            {clearing ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" aria-hidden="true" />}
+            <span>{clearing ? 'กำลังลบ...' : language === 'th' ? 'ล้างประวัติ' : 'Clear'}</span>
           </button>
         </div>
       </div>
+
+      <WakeUpNotice active={loading || clearing} message="กำลังปลุกเซิร์ฟเวอร์และโหลดบันทึกผู้เข้าชม..." />
 
       {/* Responsive Log Container */}
       <div className="bg-surface-panel border border-outline rounded-[8px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
         {/* Mobile Stacked List (< md) */}
         <div className="md:hidden divide-y divide-outline">
           {loading ? (
-            <div className="px-4 py-8 text-center text-xs text-on-surface-muted">กำลังโหลดข้อมูล...</div>
+            [0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-3.5 w-28" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+                <Skeleton className="h-4 w-3/4" />
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-3.5 w-28" />
+                  <Skeleton className="h-3.5 w-24" />
+                </div>
+              </div>
+            ))
           ) : visitors.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-on-surface-muted">ยังไม่มีข้อมูลผู้เข้าชม</div>
           ) : (
@@ -299,11 +318,15 @@ export default function AnalyticsAdmin() {
             </thead>
             <tbody className="divide-y divide-outline text-xs">
               {loading ? (
-                <tr>
-                  <td colSpan="5" className="px-4 py-8 text-center text-on-surface-muted">
-                    กำลังโหลดข้อมูล...
-                  </td>
-                </tr>
+                [0, 1, 2, 3, 4].map((idx) => (
+                  <tr key={idx}>
+                    <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
+                    <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
+                    <td className="px-4 py-3"><Skeleton className="h-4 w-40" /></td>
+                    <td className="px-4 py-3"><Skeleton className="h-4 w-28" /></td>
+                    <td className="px-4 py-3"><Skeleton className="h-4 w-24 ml-auto" /></td>
+                  </tr>
+                ))
               ) : visitors.length === 0 ? (
                 <tr>
                   <td colSpan="5" className="px-4 py-8 text-center text-on-surface-muted">
