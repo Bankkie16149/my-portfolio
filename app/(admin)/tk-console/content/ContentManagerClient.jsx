@@ -13,6 +13,7 @@ import {
   MdCheckCircleOutline,
 } from 'react-icons/md'
 import ImageUploader from './ImageUploader'
+import { Spinner, TopLoadingBar, WakeUpNotice } from '@/app/components/LoadingPrimitives'
 
 const TABS = [
   { id: 'profile', label: 'ข้อมูลส่วนตัว & Hero' },
@@ -59,6 +60,17 @@ export default function ContentManagerClient({ initialData }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('profile')
   const [statusMsg, setStatusMsg] = useState(null) // { type: 'success' | 'error', text }
+  const [pendingCount, setPendingCount] = useState(0)
+
+  const trackBusy = async (fn) => {
+    setPendingCount((c) => c + 1)
+    try {
+      return await fn()
+    } finally {
+      setPendingCount((c) => Math.max(0, c - 1))
+    }
+  }
+  const isBusy = pendingCount > 0
 
   const [profile, setProfile] = useState(initialData.profile)
   const [educations, setEducations] = useState(initialData.educations || [])
@@ -74,6 +86,8 @@ export default function ContentManagerClient({ initialData }) {
 
   return (
     <div className="space-y-5 sm:space-y-6">
+      <TopLoadingBar active={isBusy} />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-outline">
         <div>
@@ -88,18 +102,21 @@ export default function ContentManagerClient({ initialData }) {
           </p>
         </div>
 
-        {statusMsg && (
-          <div
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium border ${
-              statusMsg.type === 'error'
-                ? 'bg-red-50 border-red-200 text-red-700'
-                : 'bg-accent-subtle border-primary/25 text-primary'
-            }`}
-          >
-            <MdCheckCircleOutline className="text-[15px] shrink-0" aria-hidden="true" />
-            <span>{statusMsg.text}</span>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <WakeUpNotice active={isBusy} message="กำลังปลุกเซิร์ฟเวอร์และบันทึกข้อมูล..." />
+          {statusMsg && (
+            <div
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium border ${
+                statusMsg.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : 'bg-accent-subtle border-primary/25 text-primary'
+              }`}
+            >
+              <MdCheckCircleOutline className="text-[15px] shrink-0" aria-hidden="true" />
+              <span>{statusMsg.text}</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Migration Notice if DB tables aren't pushed yet */}
@@ -142,6 +159,7 @@ export default function ContentManagerClient({ initialData }) {
           profile={profile}
           setProfile={setProfile}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -151,6 +169,7 @@ export default function ContentManagerClient({ initialData }) {
           items={educations}
           setItems={setEducations}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -160,6 +179,7 @@ export default function ContentManagerClient({ initialData }) {
           groups={skillGroups}
           setGroups={setSkillGroups}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -169,6 +189,7 @@ export default function ContentManagerClient({ initialData }) {
           items={projects}
           setItems={setProjects}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -178,6 +199,7 @@ export default function ContentManagerClient({ initialData }) {
           items={personalProjects}
           setItems={setPersonalProjects}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -187,6 +209,7 @@ export default function ContentManagerClient({ initialData }) {
           items={internships}
           setItems={setInternships}
           notify={notify}
+          trackBusy={trackBusy}
           onSaved={() => router.refresh()}
         />
       )}
@@ -197,29 +220,31 @@ export default function ContentManagerClient({ initialData }) {
 /* ============================================================================
  * 1. PROFILE & HERO EDITOR
  * ========================================================================== */
-function ProfileEditor({ profile, setProfile, notify, onSaved }) {
+function ProfileEditor({ profile, setProfile, notify, trackBusy, onSaved }) {
   const [saving, setSaving] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSaving(true)
     try {
-      await apiRequest('profile', 'PATCH', {
-        name_th: profile.nameTh,
-        name_en: profile.nameEn,
-        bio_th: profile.bioTh,
-        bio_en: profile.bioEn,
-        faculty_th: profile.facultyTh,
-        faculty_en: profile.facultyEn,
-        phone: profile.phone,
-        email: profile.email,
-        linkedin: profile.linkedin,
-        github: profile.github,
-        avatar_url: profile.avatarUrl,
-        caption_left_th: profile.captionLeftTh,
-        caption_left_en: profile.captionLeftEn,
-        caption_right: profile.captionRight,
-      })
+      await trackBusy(() =>
+        apiRequest('profile', 'PATCH', {
+          name_th: profile.nameTh,
+          name_en: profile.nameEn,
+          bio_th: profile.bioTh,
+          bio_en: profile.bioEn,
+          faculty_th: profile.facultyTh,
+          faculty_en: profile.facultyEn,
+          phone: profile.phone,
+          email: profile.email,
+          linkedin: profile.linkedin,
+          github: profile.github,
+          avatar_url: profile.avatarUrl,
+          caption_left_th: profile.captionLeftTh,
+          caption_left_en: profile.captionLeftEn,
+          caption_right: profile.captionRight,
+        })
+      )
       notify('บันทึกข้อมูลส่วนตัวและ Hero เรียบร้อยแล้ว')
       onSaved()
     } catch (err) {
@@ -379,9 +404,9 @@ function ProfileEditor({ profile, setProfile, notify, onSaved }) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-50 text-on-primary text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs sm:text-sm font-medium transition-colors cursor-pointer"
         >
-          <MdSave className="text-[16px]" aria-hidden="true" />
+          {saving ? <Spinner size="xs" /> : <MdSave className="text-[16px]" aria-hidden="true" />}
           <span>{saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูลส่วนตัว'}</span>
         </button>
       </div>
@@ -403,9 +428,10 @@ const EMPTY_EDU = {
   isVisible: true,
 }
 
-function EducationEditor({ items, setItems, notify, onSaved }) {
+function EducationEditor({ items, setItems, notify, trackBusy, onSaved }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState(null)
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -423,7 +449,7 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
       }
 
       if (editing.id) {
-        const updated = await apiRequest('educations', 'PATCH', { id: editing.id, ...payload })
+        const updated = await trackBusy(() => apiRequest('educations', 'PATCH', { id: editing.id, ...payload }))
         setItems((prev) =>
           prev
             .map((x) =>
@@ -445,7 +471,7 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
         )
         notify('อัปเดตประวัติการศึกษาแล้ว')
       } else {
-        const created = await apiRequest('educations', 'POST', payload)
+        const created = await trackBusy(() => apiRequest('educations', 'POST', payload))
         setItems((prev) =>
           [
             ...prev,
@@ -475,13 +501,16 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
 
   const handleDelete = async (id) => {
     if (!confirm('ยืนยันการลบประวัติการศึกษานี้?')) return
+    setBusyId(id)
     try {
-      await apiRequest('educations', 'DELETE', null, id)
+      await trackBusy(() => apiRequest('educations', 'DELETE', null, id))
       setItems((prev) => prev.filter((x) => x.id !== id))
       notify('ลบรายการแล้ว')
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -603,9 +632,9 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer"
             >
-              <MdSave className="text-[15px]" />
+              {saving ? <Spinner size="xs" /> : <MdSave className="text-[15px]" />}
               <span>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</span>
             </button>
           </div>
@@ -613,49 +642,56 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
       )}
 
       <div className="space-y-2.5">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="bg-surface-panel border border-outline rounded-[8px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface border border-outline text-on-surface-muted">
-                  #{item.sortOrder}
-                </span>
-                <h3 className="font-display text-sm font-semibold text-on-surface">
-                  {item.schoolTh}
-                </h3>
-                {!item.isVisible && (
-                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface-subtle text-on-surface-muted">
-                    ซ่อนอยู่
+        {items.map((item) => {
+          const isRowBusy = busyId === item.id
+          return (
+            <div
+              key={item.id}
+              className={`bg-surface-panel border border-outline rounded-[8px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+                isRowBusy ? 'opacity-60 pointer-events-none' : ''
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface border border-outline text-on-surface-muted">
+                    #{item.sortOrder}
                   </span>
-                )}
+                  <h3 className="font-display text-sm font-semibold text-on-surface">
+                    {item.schoolTh}
+                  </h3>
+                  {!item.isVisible && (
+                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface-subtle text-on-surface-muted">
+                      ซ่อนอยู่
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-on-surface-body mt-0.5">{item.degreeTh}</p>
+                <p className="font-mono text-[11px] text-on-surface-muted mt-0.5">{item.yearsTh}</p>
               </div>
-              <p className="text-xs text-on-surface-body mt-0.5">{item.degreeTh}</p>
-              <p className="font-mono text-[11px] text-on-surface-muted mt-0.5">{item.yearsTh}</p>
-            </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setEditing(item)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
-              >
-                <MdEdit className="text-[14px]" />
-                <span>แก้ไข</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(item.id)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-              >
-                <MdDeleteOutline className="text-[14px]" />
-                <span>ลบ</span>
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => setEditing(item)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
+                >
+                  <MdEdit className="text-[14px]" />
+                  <span>แก้ไข</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  {isRowBusy ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" />}
+                  <span>{isRowBusy ? 'กำลังลบ...' : 'ลบ'}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
@@ -664,22 +700,25 @@ function EducationEditor({ items, setItems, notify, onSaved }) {
 /* ============================================================================
  * 3. SKILLS EDITOR (GROUPS + SKILLS)
  * ========================================================================== */
-function SkillsEditor({ groups, setGroups, notify, onSaved }) {
+function SkillsEditor({ groups, setGroups, notify, trackBusy, onSaved }) {
   const [newGroup, setNewGroup] = useState({ title: '', iconKey: 'code' })
   const [newSkillByGroup, setNewSkillByGroup] = useState({})
   const [busy, setBusy] = useState(false)
+  const [busyKey, setBusyKey] = useState(null)
 
   const handleAddGroup = async (e) => {
     e.preventDefault()
     if (!newGroup.title.trim()) return
     setBusy(true)
     try {
-      const created = await apiRequest('skill_groups', 'POST', {
-        title: newGroup.title.trim(),
-        icon_key: newGroup.iconKey,
-        sort_order: groups.length + 1,
-        is_visible: true,
-      })
+      const created = await trackBusy(() =>
+        apiRequest('skill_groups', 'POST', {
+          title: newGroup.title.trim(),
+          icon_key: newGroup.iconKey,
+          sort_order: groups.length + 1,
+          is_visible: true,
+        })
+      )
       setGroups((prev) => [
         ...prev,
         {
@@ -703,13 +742,16 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
 
   const handleDeleteGroup = async (groupId) => {
     if (!confirm('ลบหมวดหมู่นี้และทักษะทั้งหมดภายใน?')) return
+    setBusyKey(`del-group-${groupId}`)
     try {
-      await apiRequest('skill_groups', 'DELETE', null, groupId)
+      await trackBusy(() => apiRequest('skill_groups', 'DELETE', null, groupId))
       setGroups((prev) => prev.filter((g) => g.id !== groupId))
       notify('ลบหมวดหมู่ทักษะแล้ว')
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyKey(null)
     }
   }
 
@@ -717,13 +759,16 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
     const draft = newSkillByGroup[groupId] || { name: '', percent: 70 }
     if (!draft.name?.trim()) return
     const targetGroup = groups.find((g) => g.id === groupId)
+    setBusyKey(`add-skill-${groupId}`)
     try {
-      const created = await apiRequest('skills', 'POST', {
-        group_id: groupId,
-        name: draft.name.trim(),
-        percent: Math.min(100, Math.max(0, Number(draft.percent) || 0)),
-        sort_order: (targetGroup?.skills?.length || 0) + 1,
-      })
+      const created = await trackBusy(() =>
+        apiRequest('skills', 'POST', {
+          group_id: groupId,
+          name: draft.name.trim(),
+          percent: Math.min(100, Math.max(0, Number(draft.percent) || 0)),
+          sort_order: (targetGroup?.skills?.length || 0) + 1,
+        })
+      )
       setGroups((prev) =>
         prev.map((g) =>
           g.id === groupId
@@ -748,26 +793,34 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyKey(null)
     }
   }
 
   const handleUpdateSkill = async (groupId, skill) => {
+    setBusyKey(`save-skill-${skill.id}`)
     try {
-      await apiRequest('skills', 'PATCH', {
-        id: skill.id,
-        name: skill.name,
-        percent: Math.min(100, Math.max(0, Number(skill.percent) || 0)),
-      })
+      await trackBusy(() =>
+        apiRequest('skills', 'PATCH', {
+          id: skill.id,
+          name: skill.name,
+          percent: Math.min(100, Math.max(0, Number(skill.percent) || 0)),
+        })
+      )
       notify(`อัปเดต ${skill.name} แล้ว`)
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyKey(null)
     }
   }
 
   const handleDeleteSkill = async (groupId, skillId) => {
+    setBusyKey(`del-skill-${skillId}`)
     try {
-      await apiRequest('skills', 'DELETE', null, skillId)
+      await trackBusy(() => apiRequest('skills', 'DELETE', null, skillId))
       setGroups((prev) =>
         prev.map((g) =>
           g.id === groupId ? { ...g, skills: (g.skills || []).filter((s) => s.id !== skillId) } : g
@@ -777,6 +830,8 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyKey(null)
     }
   }
 
@@ -814,10 +869,10 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer shrink-0"
         >
-          <MdAdd className="text-[15px]" />
-          <span>เพิ่มหมวดหมู่</span>
+          {busy ? <Spinner size="xs" /> : <MdAdd className="text-[15px]" />}
+          <span>{busy ? 'กำลังเพิ่ม...' : 'เพิ่มหมวดหมู่'}</span>
         </button>
       </form>
 
@@ -825,10 +880,14 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {groups.map((group) => {
           const draft = newSkillByGroup[group.id] || { name: '', percent: 70 }
+          const isDeletingGroup = busyKey === `del-group-${group.id}`
+          const isAddingSkill = busyKey === `add-skill-${group.id}`
           return (
             <div
               key={group.id}
-              className="bg-surface-panel border border-outline rounded-[8px] p-4 space-y-3"
+              className={`bg-surface-panel border border-outline rounded-[8px] p-4 space-y-3 transition-opacity ${
+                isDeletingGroup ? 'opacity-60 pointer-events-none' : ''
+              }`}
             >
               <div className="flex items-center justify-between pb-2.5 border-b border-outline">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-on-surface">
@@ -836,74 +895,87 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
                 </h3>
                 <button
                   type="button"
+                  disabled={isDeletingGroup}
                   onClick={() => handleDeleteGroup(group.id)}
-                  className="text-xs text-red-600 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline cursor-pointer"
                 >
-                  ลบหมวด
+                  {isDeletingGroup && <Spinner size="xs" />}
+                  <span>{isDeletingGroup ? 'กำลังลบ...' : 'ลบหมวด'}</span>
                 </button>
               </div>
 
               <div className="space-y-2">
-                {(group.skills || []).map((skill) => (
-                  <div key={skill.id} className="flex items-center gap-2">
-                    <input
-                      className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface border border-outline rounded-[6px] text-xs text-on-surface"
-                      value={skill.name}
-                      onChange={(e) =>
-                        setGroups((prev) =>
-                          prev.map((g) =>
-                            g.id === group.id
-                              ? {
-                                  ...g,
-                                  skills: g.skills.map((s) =>
-                                    s.id === skill.id ? { ...s, name: e.target.value } : s
-                                  ),
-                                }
-                              : g
-                          )
-                        )
-                      }
-                    />
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      className="w-16 px-2 py-1.5 bg-surface border border-outline rounded-[6px] text-xs font-mono text-on-surface text-right tabular-nums"
-                      value={skill.percent}
-                      onChange={(e) =>
-                        setGroups((prev) =>
-                          prev.map((g) =>
-                            g.id === group.id
-                              ? {
-                                  ...g,
-                                  skills: g.skills.map((s) =>
-                                    s.id === skill.id ? { ...s, percent: e.target.value } : s
-                                  ),
-                                }
-                              : g
-                          )
-                        )
-                      }
-                    />
-                    <span className="font-mono text-[11px] text-on-surface-muted">%</span>
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateSkill(group.id, skill)}
-                      title="บันทึก"
-                      className="p-1.5 rounded-[6px] border border-outline-strong text-on-surface hover:border-primary hover:text-primary cursor-pointer"
+                {(group.skills || []).map((skill) => {
+                  const isSavingSkill = busyKey === `save-skill-${skill.id}`
+                  const isDeletingSkill = busyKey === `del-skill-${skill.id}`
+                  return (
+                    <div
+                      key={skill.id}
+                      className={`flex items-center gap-2 transition-opacity ${
+                        isDeletingSkill ? 'opacity-50 pointer-events-none' : ''
+                      }`}
                     >
-                      <MdSave className="text-[14px]" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSkill(group.id, skill.id)}
-                      title="ลบ"
-                      className="p-1.5 rounded-[6px] border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <MdDeleteOutline className="text-[14px]" />
-                    </button>
-                  </div>
-                ))}
+                      <input
+                        className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface border border-outline rounded-[6px] text-xs text-on-surface"
+                        value={skill.name}
+                        onChange={(e) =>
+                          setGroups((prev) =>
+                            prev.map((g) =>
+                              g.id === group.id
+                                ? {
+                                    ...g,
+                                    skills: g.skills.map((s) =>
+                                      s.id === skill.id ? { ...s, name: e.target.value } : s
+                                    ),
+                                  }
+                                : g
+                            )
+                          )
+                        }
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        className="w-16 px-2 py-1.5 bg-surface border border-outline rounded-[6px] text-xs font-mono text-on-surface text-right tabular-nums"
+                        value={skill.percent}
+                        onChange={(e) =>
+                          setGroups((prev) =>
+                            prev.map((g) =>
+                              g.id === group.id
+                                ? {
+                                    ...g,
+                                    skills: g.skills.map((s) =>
+                                      s.id === skill.id ? { ...s, percent: e.target.value } : s
+                                    ),
+                                  }
+                                : g
+                            )
+                          )
+                        }
+                      />
+                      <span className="font-mono text-[11px] text-on-surface-muted">%</span>
+                      <button
+                        type="button"
+                        disabled={isSavingSkill || isDeletingSkill}
+                        onClick={() => handleUpdateSkill(group.id, skill)}
+                        title="บันทึก"
+                        className="p-1.5 rounded-[6px] border border-outline-strong text-on-surface hover:border-primary hover:text-primary disabled:opacity-50 cursor-pointer"
+                      >
+                        {isSavingSkill ? <Spinner size="xs" /> : <MdSave className="text-[14px]" />}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingSkill || isDeletingSkill}
+                        onClick={() => handleDeleteSkill(group.id, skill.id)}
+                        title="ลบ"
+                        className="p-1.5 rounded-[6px] border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isDeletingSkill ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" />}
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
 
               {/* Add skill inline */}
@@ -911,6 +983,7 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
                 <input
                   className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface border border-outline rounded-[6px] text-xs text-on-surface"
                   placeholder="ชื่อทักษะใหม่..."
+                  disabled={isAddingSkill}
                   value={draft.name}
                   onChange={(e) =>
                     setNewSkillByGroup((prev) => ({
@@ -923,6 +996,7 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
                   type="number"
                   min={0}
                   max={100}
+                  disabled={isAddingSkill}
                   className="w-16 px-2 py-1.5 bg-surface border border-outline rounded-[6px] text-xs font-mono text-right"
                   value={draft.percent}
                   onChange={(e) =>
@@ -934,11 +1008,12 @@ function SkillsEditor({ groups, setGroups, notify, onSaved }) {
                 />
                 <button
                   type="button"
+                  disabled={isAddingSkill}
                   onClick={() => handleAddSkill(group.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer shrink-0"
                 >
-                  <MdAdd className="text-[14px]" />
-                  <span>เพิ่ม</span>
+                  {isAddingSkill ? <Spinner size="xs" /> : <MdAdd className="text-[14px]" />}
+                  <span>{isAddingSkill ? 'เพิ่ม...' : 'เพิ่ม'}</span>
                 </button>
               </div>
             </div>
@@ -967,9 +1042,10 @@ const EMPTY_PROJECT = {
   isVisible: true,
 }
 
-function ProjectsEditor({ items, setItems, notify, onSaved }) {
+function ProjectsEditor({ items, setItems, notify, trackBusy, onSaved }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState(null)
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -1009,13 +1085,13 @@ function ProjectsEditor({ items, setItems, notify, onSaved }) {
       })
 
       if (editing.id) {
-        const updated = await apiRequest('projects', 'PATCH', { id: editing.id, ...payload })
+        const updated = await trackBusy(() => apiRequest('projects', 'PATCH', { id: editing.id, ...payload }))
         setItems((prev) =>
           prev.map((x) => (x.id === editing.id ? mapRow(updated) : x)).sort((a, b) => a.sortOrder - b.sortOrder)
         )
         notify('อัปเดตโปรเจกต์เรียบร้อยแล้ว')
       } else {
-        const created = await apiRequest('projects', 'POST', payload)
+        const created = await trackBusy(() => apiRequest('projects', 'POST', payload))
         setItems((prev) => [...prev, mapRow(created)].sort((a, b) => a.sortOrder - b.sortOrder))
         notify('เพิ่มโปรเจกต์ใหม่เรียบร้อยแล้ว')
       }
@@ -1030,23 +1106,29 @@ function ProjectsEditor({ items, setItems, notify, onSaved }) {
 
   const handleDelete = async (id) => {
     if (!confirm('ยืนยันการลบโปรเจกต์นี้?')) return
+    setBusyId(`del-${id}`)
     try {
-      await apiRequest('projects', 'DELETE', null, id)
+      await trackBusy(() => apiRequest('projects', 'DELETE', null, id))
       setItems((prev) => prev.filter((x) => x.id !== id))
       notify('ลบโปรเจกต์แล้ว')
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
   const toggleVisible = async (item) => {
+    setBusyId(`vis-${item.id}`)
     try {
-      await apiRequest('projects', 'PATCH', { id: item.id, is_visible: !item.isVisible })
+      await trackBusy(() => apiRequest('projects', 'PATCH', { id: item.id, is_visible: !item.isVisible }))
       setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, isVisible: !x.isVisible } : x)))
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -1305,9 +1387,9 @@ function ProjectsEditor({ items, setItems, notify, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer"
             >
-              <MdSave className="text-[15px]" />
+              {saving ? <Spinner size="xs" /> : <MdSave className="text-[15px]" />}
               <span>{saving ? 'กำลังบันทึก...' : 'บันทึกโปรเจกต์'}</span>
             </button>
           </div>
@@ -1315,64 +1397,80 @@ function ProjectsEditor({ items, setItems, notify, onSaved }) {
       )}
 
       <div className="space-y-2.5">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {item.imageUrl && (
-                <div className="w-14 h-10 rounded-[4px] border border-outline bg-surface-subtle overflow-hidden shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface border border-outline text-on-surface-muted">
-                    #{item.sortOrder}
-                  </span>
-                  <h3 className="font-display text-sm font-semibold text-on-surface truncate">
-                    {item.title}
-                  </h3>
-                  {item.hostingTag && (
-                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-accent-subtle text-primary">
-                      {item.hostingTag}
+        {items.map((item) => {
+          const isDeleting = busyId === `del-${item.id}`
+          const isToggling = busyId === `vis-${item.id}`
+          const isRowBusy = isDeleting || isToggling
+          return (
+            <div
+              key={item.id}
+              className={`bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+                isDeleting ? 'opacity-60 pointer-events-none' : ''
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {item.imageUrl && (
+                  <div className="w-14 h-10 rounded-[4px] border border-outline bg-surface-subtle overflow-hidden shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-surface border border-outline text-on-surface-muted">
+                      #{item.sortOrder}
                     </span>
-                  )}
+                    <h3 className="font-display text-sm font-semibold text-on-surface truncate">
+                      {item.title}
+                    </h3>
+                    {item.hostingTag && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-[4px] bg-accent-subtle text-primary">
+                        {item.hostingTag}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-on-surface-muted truncate mt-0.5">{item.courseTh}</p>
                 </div>
-                <p className="text-xs text-on-surface-muted truncate mt-0.5">{item.courseTh}</p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => toggleVisible(item)}
+                  title={item.isVisible ? 'ซ่อน' : 'แสดง'}
+                  className="p-1.5 rounded-[6px] border border-outline text-on-surface-muted hover:text-on-surface disabled:opacity-50 cursor-pointer"
+                >
+                  {isToggling ? (
+                    <Spinner size="xs" />
+                  ) : item.isVisible ? (
+                    <MdVisibility className="text-[15px]" />
+                  ) : (
+                    <MdVisibilityOff className="text-[15px]" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => setEditing(item)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
+                >
+                  <MdEdit className="text-[14px]" />
+                  <span>แก้ไข</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  {isDeleting ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" />}
+                  <span>{isDeleting ? 'กำลังลบ...' : 'ลบ'}</span>
+                </button>
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => toggleVisible(item)}
-                title={item.isVisible ? 'ซ่อน' : 'แสดง'}
-                className="p-1.5 rounded-[6px] border border-outline text-on-surface-muted hover:text-on-surface cursor-pointer"
-              >
-                {item.isVisible ? <MdVisibility className="text-[15px]" /> : <MdVisibilityOff className="text-[15px]" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditing(item)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
-              >
-                <MdEdit className="text-[14px]" />
-                <span>แก้ไข</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(item.id)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-              >
-                <MdDeleteOutline className="text-[14px]" />
-                <span>ลบ</span>
-              </button>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
@@ -1399,9 +1497,10 @@ const EMPTY_PERSONAL = {
   isVisible: true,
 }
 
-function PersonalProjectsEditor({ items, setItems, notify, onSaved }) {
+function PersonalProjectsEditor({ items, setItems, notify, trackBusy, onSaved }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState(null)
 
   const openEdit = (item) => {
     setEditing({
@@ -1463,13 +1562,15 @@ function PersonalProjectsEditor({ items, setItems, notify, onSaved }) {
       })
 
       if (editing.id) {
-        const updated = await apiRequest('personal_projects', 'PATCH', { id: editing.id, ...payload })
+        const updated = await trackBusy(() =>
+          apiRequest('personal_projects', 'PATCH', { id: editing.id, ...payload })
+        )
         setItems((prev) =>
           prev.map((x) => (x.id === editing.id ? mapRow(updated) : x)).sort((a, b) => a.sortOrder - b.sortOrder)
         )
         notify('อัปเดตโปรเจกต์ส่วนตัวแล้ว')
       } else {
-        const created = await apiRequest('personal_projects', 'POST', payload)
+        const created = await trackBusy(() => apiRequest('personal_projects', 'POST', payload))
         setItems((prev) => [...prev, mapRow(created)].sort((a, b) => a.sortOrder - b.sortOrder))
         notify('เพิ่มโปรเจกต์ส่วนตัวใหม่แล้ว')
       }
@@ -1484,13 +1585,16 @@ function PersonalProjectsEditor({ items, setItems, notify, onSaved }) {
 
   const handleDelete = async (id) => {
     if (!confirm('ยืนยันการลบโปรเจกต์ส่วนตัวนี้?')) return
+    setBusyId(id)
     try {
-      await apiRequest('personal_projects', 'DELETE', null, id)
+      await trackBusy(() => apiRequest('personal_projects', 'DELETE', null, id))
       setItems((prev) => prev.filter((x) => x.id !== id))
       notify('ลบโปรเจกต์ส่วนตัวแล้ว')
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -1653,9 +1757,9 @@ function PersonalProjectsEditor({ items, setItems, notify, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer"
             >
-              <MdSave className="text-[15px]" />
+              {saving ? <Spinner size="xs" /> : <MdSave className="text-[15px]" />}
               <span>{saving ? 'กำลังบันทึก...' : 'บันทึกโปรเจกต์ส่วนตัว'}</span>
             </button>
           </div>
@@ -1663,46 +1767,53 @@ function PersonalProjectsEditor({ items, setItems, notify, onSaved }) {
       )}
 
       <div className="space-y-2.5">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {item.imageUrl && (
-                <div className="w-16 h-10 rounded-[4px] border border-outline bg-obsidian-surface overflow-hidden shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+        {items.map((item) => {
+          const isRowBusy = busyId === item.id
+          return (
+            <div
+              key={item.id}
+              className={`bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+                isRowBusy ? 'opacity-60 pointer-events-none' : ''
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {item.imageUrl && (
+                  <div className="w-16 h-10 rounded-[4px] border border-outline bg-obsidian-surface overflow-hidden shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold text-on-surface truncate">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-on-surface-muted truncate">{item.taglineTh}</p>
                 </div>
-              )}
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-on-surface truncate">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-on-surface-muted truncate">{item.taglineTh}</p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => openEdit(item)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
+                >
+                  <MdEdit className="text-[14px]" />
+                  <span>แก้ไข</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  {isRowBusy ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" />}
+                  <span>{isRowBusy ? 'กำลังลบ...' : 'ลบ'}</span>
+                </button>
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => openEdit(item)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
-              >
-                <MdEdit className="text-[14px]" />
-                <span>แก้ไข</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(item.id)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-              >
-                <MdDeleteOutline className="text-[14px]" />
-                <span>ลบ</span>
-              </button>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
@@ -1727,9 +1838,10 @@ const EMPTY_INTERN = {
   isVisible: true,
 }
 
-function InternshipsEditor({ items, setItems, notify, onSaved }) {
+function InternshipsEditor({ items, setItems, notify, trackBusy, onSaved }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState(null)
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -1769,13 +1881,13 @@ function InternshipsEditor({ items, setItems, notify, onSaved }) {
       })
 
       if (editing.id) {
-        const updated = await apiRequest('internships', 'PATCH', { id: editing.id, ...payload })
+        const updated = await trackBusy(() => apiRequest('internships', 'PATCH', { id: editing.id, ...payload }))
         setItems((prev) =>
           prev.map((x) => (x.id === editing.id ? mapRow(updated) : x)).sort((a, b) => a.sortOrder - b.sortOrder)
         )
         notify('อัปเดตประวัติการฝึกงานแล้ว')
       } else {
-        const created = await apiRequest('internships', 'POST', payload)
+        const created = await trackBusy(() => apiRequest('internships', 'POST', payload))
         setItems((prev) => [...prev, mapRow(created)].sort((a, b) => a.sortOrder - b.sortOrder))
         notify('เพิ่มประวัติการฝึกงานใหม่แล้ว')
       }
@@ -1790,13 +1902,16 @@ function InternshipsEditor({ items, setItems, notify, onSaved }) {
 
   const handleDelete = async (id) => {
     if (!confirm('ยืนยันการลบประวัติการฝึกงานนี้?')) return
+    setBusyId(id)
     try {
-      await apiRequest('internships', 'DELETE', null, id)
+      await trackBusy(() => apiRequest('internships', 'DELETE', null, id))
       setItems((prev) => prev.filter((x) => x.id !== id))
       notify('ลบรายการแล้ว')
       onSaved()
     } catch (err) {
       notify(err.message, 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -1954,9 +2069,9 @@ function InternshipsEditor({ items, setItems, notify, onSaved }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary text-on-primary text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[6px] bg-slate-cta hover:bg-primary disabled:opacity-60 text-on-primary text-xs font-medium cursor-pointer"
             >
-              <MdSave className="text-[15px]" />
+              {saving ? <Spinner size="xs" /> : <MdSave className="text-[15px]" />}
               <span>{saving ? 'กำลังบันทึก...' : 'บันทึก'}</span>
             </button>
           </div>
@@ -1964,48 +2079,55 @@ function InternshipsEditor({ items, setItems, notify, onSaved }) {
       )}
 
       <div className="space-y-2.5">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {item.logoUrl && (
-                <div className="w-10 h-10 rounded-[6px] border border-outline bg-surface-subtle overflow-hidden shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.logoUrl} alt={item.companyTh} className="w-full h-full object-contain p-0.5" />
+        {items.map((item) => {
+          const isRowBusy = busyId === item.id
+          return (
+            <div
+              key={item.id}
+              className={`bg-surface-panel border border-outline rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+                isRowBusy ? 'opacity-60 pointer-events-none' : ''
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                {item.logoUrl && (
+                  <div className="w-10 h-10 rounded-[6px] border border-outline bg-surface-subtle overflow-hidden shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.logoUrl} alt={item.companyTh} className="w-full h-full object-contain p-0.5" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold text-on-surface truncate">
+                    {item.companyTh}
+                  </h3>
+                  <p className="text-xs text-on-surface-muted truncate">
+                    {item.roleTh} • {item.startDateTh} – {item.endDateTh}
+                  </p>
                 </div>
-              )}
-              <div className="min-w-0">
-                <h3 className="font-display text-sm font-semibold text-on-surface truncate">
-                  {item.companyTh}
-                </h3>
-                <p className="text-xs text-on-surface-muted truncate">
-                  {item.roleTh} • {item.startDateTh} – {item.endDateTh}
-                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => setEditing(item)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
+                >
+                  <MdEdit className="text-[14px]" />
+                  <span>แก้ไข</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isRowBusy}
+                  onClick={() => handleDelete(item.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                >
+                  {isRowBusy ? <Spinner size="xs" /> : <MdDeleteOutline className="text-[14px]" />}
+                  <span>{isRowBusy ? 'กำลังลบ...' : 'ลบ'}</span>
+                </button>
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setEditing(item)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-outline-strong text-xs text-on-surface hover:border-on-surface cursor-pointer"
-              >
-                <MdEdit className="text-[14px]" />
-                <span>แก้ไข</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(item.id)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-red-200 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-              >
-                <MdDeleteOutline className="text-[14px]" />
-                <span>ลบ</span>
-              </button>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

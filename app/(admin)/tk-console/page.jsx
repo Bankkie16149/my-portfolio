@@ -2,10 +2,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { MdRefresh } from 'react-icons/md';
+import { Spinner, Skeleton, TopLoadingBar, WakeUpNotice } from '@/app/components/LoadingPrimitives';
 
 export default function AdminDashboard() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
 
   const loadLogs = useCallback(async () => {
     const supabase = createClient();
@@ -45,12 +47,17 @@ export default function AdminDashboard() {
   const clearLogs = async () => {
     if (!confirm('คุณต้องการลบข้อมูลสถิติทั้งหมดใช่หรือไม่?')) return;
 
-    const supabase = createClient();
-    const { error } = await supabase
-      .from('VisitorLog')
-      .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
-    if (!error) await handleRefresh();
+    setClearing(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('VisitorLog')
+        .delete()
+        .neq('id', '00000000-0000-0000-0000-000000000000');
+      if (!error) await handleRefresh();
+    } finally {
+      setClearing(false);
+    }
   };
 
   // Stats calculation
@@ -109,6 +116,8 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
+      <TopLoadingBar active={loading || clearing} />
+
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-outline">
         <div>
@@ -126,21 +135,26 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <button
             type="button"
+            disabled={loading || clearing}
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-outline-strong bg-surface-panel text-on-surface hover:border-on-surface disabled:opacity-60 transition-colors cursor-pointer"
           >
-            <MdRefresh className="text-[14px]" aria-hidden="true" />
-            <span>รีเฟรช</span>
+            <MdRefresh className={`text-[14px] ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>{loading ? 'กำลังโหลด...' : 'รีเฟรช'}</span>
           </button>
           <button
             type="button"
+            disabled={loading || clearing}
             onClick={clearLogs}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-red-200 bg-surface-panel text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-[6px] border border-red-200 bg-surface-panel text-red-600 hover:bg-red-50 hover:border-red-300 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            ล้างสถิติ
+            {clearing && <Spinner size="xs" />}
+            <span>{clearing ? 'กำลังลบ...' : 'ล้างสถิติ'}</span>
           </button>
         </div>
       </div>
+
+      <WakeUpNotice active={loading || clearing} message="กำลังปลุกเซิร์ฟเวอร์และดึงข้อมูลสถิติ..." />
 
       {/* Overview KPI Cards (2-col on mobile, 4-col on lg) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -154,9 +168,13 @@ export default function AdminDashboard() {
             </span>
           </div>
           <div>
-            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
-              {totalVisits}
-            </div>
+            {loading ? (
+              <Skeleton className="h-7 sm:h-8 w-16 my-0.5" />
+            ) : (
+              <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
+                {totalVisits}
+              </div>
+            )}
             <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ผู้เข้าชมทั้งหมด</p>
           </div>
         </div>
@@ -171,9 +189,13 @@ export default function AdminDashboard() {
             </span>
           </div>
           <div>
-            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
-              {uniqueIPs}
-            </div>
+            {loading ? (
+              <Skeleton className="h-7 sm:h-8 w-14 my-0.5" />
+            ) : (
+              <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
+                {uniqueIPs}
+              </div>
+            )}
             <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ผู้เข้าชมไม่ซ้ำ</p>
           </div>
         </div>
@@ -188,9 +210,13 @@ export default function AdminDashboard() {
             </span>
           </div>
           <div>
-            <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
-              {todayVisits}
-            </div>
+            {loading ? (
+              <Skeleton className="h-7 sm:h-8 w-12 my-0.5" />
+            ) : (
+              <div className="font-display text-xl sm:text-2xl font-bold text-on-surface tabular-nums">
+                {todayVisits}
+              </div>
+            )}
             <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">เข้าชมวันนี้</p>
           </div>
         </div>
@@ -200,12 +226,16 @@ export default function AdminDashboard() {
             TOP SECTION
           </span>
           <div className="min-w-0">
-            <div
-              className="font-display text-sm sm:text-base font-semibold text-on-surface truncate"
-              title={mostViewedSection}
-            >
-              {mostViewedSection}
-            </div>
+            {loading ? (
+              <Skeleton className="h-5 sm:h-6 w-28 my-1" />
+            ) : (
+              <div
+                className="font-display text-sm sm:text-base font-semibold text-on-surface truncate"
+                title={mostViewedSection}
+              >
+                {mostViewedSection}
+              </div>
+            )}
             <p className="text-[11px] sm:text-xs text-on-surface-muted mt-0.5">ส่วนที่สนใจมากสุด</p>
           </div>
         </div>
